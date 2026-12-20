@@ -21,6 +21,7 @@
       "mcp__playwright-test__*"
     ],
     "ask": [
+      "mcp__playwright-test__planner_save_plan",
       "mcp__playwright-test__generator_write_test",
       "mcp__playwright__browser_evaluate",
       "mcp__playwright-test__browser_evaluate",
