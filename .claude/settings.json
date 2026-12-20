@@ -36,6 +36,8 @@
       "Edit(/.claude/settings.json)",
       "Bash(git push *)",
       "Bash(*--update-snapshots*)",
+      "Bash(npx playwright test -u *)",
+      "Bash(npx playwright test -u)",
       "Bash(npx playwright test * -u)",
       "Bash(npx playwright test * -u *)",
       "Bash(npm run contract:approve*)",
@@ -52,13 +54,17 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-app-source.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/protect-app-source.mjs"
+            ],
             "timeout": 10
           },
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-assertions.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-assertions.mjs"
+            ],
             "timeout": 10
           }
         ]
@@ -69,7 +75,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-assertions.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-assertions.mjs"
+            ],
             "timeout": 10
           }
         ]
@@ -82,7 +90,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit.mjs"
+            ],
             "timeout": 300
           }
         ]
@@ -93,7 +103,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/post-edit.mjs"
+            ],
             "timeout": 300
           }
         ]
@@ -105,7 +117,9 @@
           {
             "type": "command",
             "command": "node",
-            "args": ["${CLAUDE_PROJECT_DIR}/.claude/hooks/summary.mjs"],
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/summary.mjs"
+            ],
             "timeout": 10
           }
         ]
