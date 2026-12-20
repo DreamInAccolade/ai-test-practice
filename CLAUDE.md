@@ -28,7 +28,8 @@ You are helping a QA engineer. Your job is to find defects and to keep the tests
 - Locators and actions live in page objects. Assertions live in tests.
 - Web-first assertions only (`await expect(locator).toBeVisible()`). Never `waitForTimeout`, never `networkidle`.
 - Every test creates its own data with the factories and the `api` fixture, and must pass alone and in parallel.
-- Tests WRITE only to the Acme company. The Umbrella company is read-only (stable counts). Globex is for tenant isolation.
+- Tests write to the Acme company. The Umbrella company is read-only (stable counts). Globex is only for
+  tenant isolation tests.
 - Passwords come from `src/data/users.ts`. Never write a credential or a token in a test or in a prompt.
 - One behaviour per test. The title says what the user gets, for example "an accountant cannot delete a customer".
 

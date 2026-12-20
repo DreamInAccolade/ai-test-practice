@@ -8,24 +8,26 @@ subagents, an independent review, a pipeline, and a decision at the end that is 
 
 ## Deliverables
 
-| #   | File                                                                                 | Lecture |
-| --- | ------------------------------------------------------------------------------------ | ------- |
-| 1   | `docs/test-strategy.md` (from `test-strategy-template.md`)                           | 10.1    |
-| 2   | `specs/products.md`, status APPROVED                                                 | 10.2    |
-| 3   | `tests/api/products.api.spec.ts`                                                     | 10.2    |
-| 4   | `src/pages/products.page.ts` and `tests/e2e/products/products.spec.ts`               | 10.2    |
-| 5   | A review by the `test-quality-reviewer`, with your answer to each finding            | 10.2    |
-| 6   | A green pull request, then a full run on main                                        | 10.3    |
-| 7   | `reports/bugs/*.md` for each defect of the bug hunt, and `reports/quality-<date>.md` | 10.3    |
-| 8   | `PORTFOLIO.md` (from `portfolio-template.md`)                                        | 10.4    |
+| #   | File                                                                                               | Lecture |
+| --- | -------------------------------------------------------------------------------------------------- | ------- |
+| 1   | `docs/test-strategy.md` (from `test-strategy-template.md`)                                         | 10.1    |
+| 2   | `specs/products.md`, status APPROVED                                                               | 10.2    |
+| 3   | `tests/api/products.api.spec.ts`                                                                   | 10.2    |
+| 4   | `src/pages/products.page.ts` and `tests/e2e/products/products.spec.ts`                             | 10.2    |
+| 5   | `reports/review-products.md`: the reviewer's answer, saved by you, with your reply to each finding | 10.2    |
+| 6   | A green pull request, then a full run on main                                                      | 10.3    |
+| 7   | `reports/bugs/*.md` for each defect of the bug hunt, and `reports/quality-<date>.md`               | 10.3    |
+| 8   | `PORTFOLIO.md` (from `portfolio-template.md`)                                                      | 10.4    |
 
 ## Rules of the project
 
 - Expected results come from `docs/requirements.md`. If a rule is silent, write an open question. Do not guess.
 - You approve the plan before any test exists.
-- Tests write only to the Acme company. Exact counts only on the stable company (12 products).
+- Tests write to the Acme company. The other company (Globex) is used only to prove isolation between
+  companies. Exact counts only on the stable company (12 products), which no test changes.
 - A failing test is never weakened. An application defect becomes a bug report.
 - You read every diff. You commit and push, not the agent.
+- Downloaded pipeline results go to `artifacts/` (ignored by Git): traces can hold session tokens.
 
 ## The bug hunt (lecture 10.3)
 
@@ -39,7 +41,7 @@ Then `npm run lab -- off`. Two defects give no red test in the api and chromium 
 
 ## Reference solution
 
-The branch `portfolio-solution` holds one possible solution: 17 API tests and 5 browser tests, 132 tests
+The branch `portfolio-solution` holds one possible solution: 20 API tests and 5 browser tests, 135 tests
 passing in the api and chromium projects. Look at it after you finished, not before. Yours may be different
 and still be right: compare the risks you covered, not the code.
 

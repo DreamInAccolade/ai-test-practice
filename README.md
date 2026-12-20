@@ -13,6 +13,7 @@ framework, and the Claude Code skills, subagents and hooks that turn it into an 
 | `tests/api/`         | API tests: CRUD, validation, roles, tenant isolation, OpenAPI contract       |
 | `docs/`              | `requirements.md`: the business rules the tests are written against          |
 | `specs/`             | Test plans in Markdown                                                       |
+| `exercises/`         | The flaky test of lecture 7.1 and the final project brief with its templates |
 | `.claude/skills/`    | 10 skills: `/test-plan`, `/generate-e2e`, `/review-tests`, `/bug-report` ... |
 | `.claude/agents/`    | 5 QA subagents and the 3 Playwright agents (planner, generator, healer)      |
 | `.claude/hooks/`     | Quality gate, application protection, assertion guard, run summary           |
