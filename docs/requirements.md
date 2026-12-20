@@ -24,6 +24,18 @@ document must be updated first. A test never takes its expected result from the 
   city, whatever the letter case.
 - **CUS-4** Only an admin deletes a customer, after a confirmation. A customer with invoices cannot be deleted.
 
+## Products
+
+- **PROD-1** A product has a SKU (capital letters, digits and dashes, 3 to 20 characters), a name (at most
+  120 characters), a unit price that is not negative, with at most 2 decimals, and a tax rate between 0 and 100.
+  A new product is active unless it says otherwise.
+- **PROD-2** A SKU is used only once per company.
+- **PROD-3** Only an admin creates, edits or deletes a product (see AUTH-3). An accountant sees the list,
+  without the actions.
+- **PROD-4** The list shows ten products per page, sorted by name. Search matches the name and the SKU.
+- **PROD-5** Only active products can be chosen on an invoice form. An inactive product stays on the invoices
+  that already use it.
+
 ## Invoices
 
 - **INV-1** A new invoice is a **draft**. It gets a number like `INV-2026-0001`, counting up per company
