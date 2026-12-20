@@ -65,6 +65,12 @@ jobs:
         env:
           PLAYWRIGHT_BLOB_OUTPUT_NAME: smoke.zip
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-smoke.xml
+      - name: Summary on the run page
+        if: ${{ !cancelled() }}
+        run: |
+          for file in test-results/junit-api.xml test-results/junit-smoke.xml; do
+            { echo "### $file"; echo '```'; node scripts/summarize-junit.mjs "$file" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          done
       - name: Application logs
         if: ${{ failure() }}
         run: docker compose -f app/docker-compose.yml logs --no-color --tail=200
@@ -105,6 +111,10 @@ jobs:
         env:
           PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ matrix.project }}.zip
           PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-${{ matrix.project }}.xml
+      - name: Summary on the run page
+        if: ${{ !cancelled() }}
+        run: |
+          { echo "### ${{ matrix.project }}"; echo '```'; node scripts/summarize-junit.mjs "test-results/junit-${{ matrix.project }}.xml" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Application logs
         if: ${{ failure() }}
         run: docker compose -f app/docker-compose.yml logs --no-color --tail=200

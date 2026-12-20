@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Summarises a Playwright JUnit report: totals, failed tests and flaky tests, per project.
-// Usage: node summarize.mjs [path/to/junit.xml]
+// Usage: node scripts/summarize-junit.mjs [path/to/junit.xml]   (npm run ci:summary -- path)
 import { existsSync, readFileSync } from 'node:fs';
 
 const file = process.argv[2] ?? 'test-results/junit.xml';
