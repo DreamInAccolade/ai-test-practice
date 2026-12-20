@@ -35,26 +35,27 @@ test('walking through the pages shows every customer exactly once', async ({ cus
 });
 
 test('search finds customers whatever the letter case', async ({ customersPage }) => {
+  const names = customersPage.table.getByRole('rowheader');
+
   await customersPage.searchFor('northwind');
+  // Wait until the list shows the answer: no row is left that does not match.
+  await expect(customersPage.rows.filter({ hasNotText: /northwind/i })).toHaveCount(0);
   const lower = await customersPage.names();
+  expect(lower.length).toBeGreaterThan(0);
+
+  // Empty the list in between, so the next check cannot pass on the rows of the first search.
+  await customersPage.searchFor('zzz-no-such-customer');
+  await expect(customersPage.emptyMessage).toBeVisible();
 
   await customersPage.searchFor('NORTHWIND');
-  const upper = await customersPage.names();
-
-  expect(lower.length).toBeGreaterThan(0);
-  expect(upper).toEqual(lower);
-  for (const name of lower) {
-    expect(name.toLowerCase()).toContain('northwind');
-  }
+  await expect(names).toHaveText(lower);
 });
 
 test('search also matches the city', async ({ customersPage }) => {
   await customersPage.searchFor('Lisbon');
 
+  await expect(customersPage.rows.filter({ hasNotText: 'Lisbon' })).toHaveCount(0);
   await expect(customersPage.rows).not.toHaveCount(0);
-  for (const row of await customersPage.rows.all()) {
-    await expect(row).toContainText('Lisbon');
-  }
 });
 
 test('a search without result says so', async ({ customersPage }) => {

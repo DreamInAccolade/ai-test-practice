@@ -58,7 +58,10 @@ test.describe('signed out', () => {
       if (request.url().includes('/api/auth/login')) loginRequests++;
     });
 
-    await loginPage.login('alice-at-acme', PASSWORD);
+    // Submitted with the Enter key, as many users do.
+    await loginPage.email.fill('alice-at-acme');
+    await loginPage.password.fill(PASSWORD);
+    await loginPage.password.press('Enter');
 
     await expect(page.getByText('Enter a valid email')).toBeVisible();
     expect(loginRequests).toBe(0);

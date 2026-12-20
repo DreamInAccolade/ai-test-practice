@@ -98,7 +98,8 @@ jobs:
       - name: Start InvoiceLab
         run: docker compose -f app/docker-compose.yml up -d --build --wait
       - name: Install ${{ matrix.project }}
-        run: npx playwright install --with-deps ${{ matrix.project }}
+        # chromium is always needed: the setup project signs in with it
+        run: npx playwright install --with-deps chromium ${{ matrix.project }}
       - name: Run ${{ matrix.project }} tests
         run: npx playwright test --project=${{ matrix.project }}
         env:

@@ -3,6 +3,9 @@ import { PASSWORD, UserKey, authFile, users } from '../src/data/users';
 import { LoginPage } from '../src/pages/login.page';
 
 // Runs once before the browser and API projects (see "dependencies" in playwright.config.ts).
+// These setup tests run in parallel like all the others. That is safe here: the reset reloads the same
+// users with the same ids, and a session token stays valid across a reset.
+// UI mode does not run this project by default: enable "setup" in its project filter when you need it.
 
 setup('reload the seed data', async ({ request }) => {
   // A deliberate, documented skip: the only one in this repository.

@@ -91,6 +91,9 @@ Playwright MCP servers, and the hooks in `.claude/settings.json` format, lint, t
 after every edit. They also stop any edit of `app/` and ask you before an edit that weakens a test or changes what it expects.
 Claude Code asks you to trust the folder the first time: project hooks and MCP servers only run in a trusted folder.
 
+In UI mode (`npx playwright test --ui`) the `setup` project does not run by default. If the tests land on the login
+page, enable `setup` in the project filter, run `auth.setup.ts` once, and disable it again.
+
 Something does not work? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 AI tools cost money: Claude Code needs a paid plan or API credits. Everything in sections 1 to 4, 7 and 8 works without it.
