@@ -146,7 +146,39 @@ test.describe('status life cycle', () => {
     expect(sent).toMatchObject({ status: 'SENT', paidDate: null });
 
     const paid = await api.setInvoiceStatus(invoice.id, 'PAID');
-    expect(paid).toMatchObject({ status: 'PAID', paidDate: isoDate(0) });
+    expect(paid.status).toBe('PAID');
+    // "Today" is the date of the server, which may run in another time zone than the tests.
+    expect([isoDate(-1), isoDate(0), isoDate(1)]).toContain(paid.paidDate);
+  });
+
+  // Plan: specs/invoice-cancel.md (rule INV-5).
+  test('a draft and a sent invoice can be cancelled', async ({ api }) => {
+    const cancelledDraft = await api.setInvoiceStatus(invoice.id, 'CANCELLED');
+    expect(cancelledDraft).toMatchObject({ status: 'CANCELLED', paidDate: null, total: invoice.total });
+
+    const other = await api.createInvoice(
+      buildInvoice(customer.id, [{ productId: products['CONS-HOUR']!.id, quantity: 1 }]),
+    );
+    await api.setInvoiceStatus(other.id, 'SENT');
+    const cancelledSent = await api.setInvoiceStatus(other.id, 'CANCELLED');
+    expect(cancelledSent).toMatchObject({ status: 'CANCELLED', paidDate: null, overdue: false });
+  });
+
+  test('a cancelled invoice is final: no status change, no edit, no delete', async ({ api }) => {
+    await api.setInvoiceStatus(invoice.id, 'CANCELLED');
+    const body = buildInvoice(customer.id, [{ productId: products['CONS-HOUR']!.id, quantity: 99 }]);
+
+    for (const status of ['DRAFT', 'SENT', 'PAID']) {
+      const response = await api.patch(`/api/invoices/${invoice.id}/status`, { status });
+      expect((await expectProblem(response, 409)).detail).toBe(
+        `An invoice cannot go from CANCELLED to ${status}.`,
+      );
+    }
+    await expectProblem(await api.put(`/api/invoices/${invoice.id}`, body), 409);
+    await expectProblem(await api.delete(`/api/invoices/${invoice.id}`), 409);
+
+    // The refusals must also leave the invoice untouched.
+    expect(await api.getInvoice(invoice.id)).toMatchObject({ status: 'CANCELLED', total: invoice.total });
   });
 
   test('a draft cannot be paid directly', async ({ api }) => {
