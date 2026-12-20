@@ -120,11 +120,12 @@ export class InvoiceForm implements OnInit {
 
   ngOnInit(): void {
     forkJoin({
-      customers: this.api.customers({ size: 100, sort: 'name,asc' }),
+      // The 100 most recent customers, shown by name. A real application would search as you type.
+      customers: this.api.customers({ size: 100, sort: 'id,desc' }),
       products: this.api.products({ size: 100, sort: 'name,asc' }),
     }).subscribe({
       next: ({ customers, products }) => {
-        this.customers.set(customers.content);
+        this.customers.set([...customers.content].sort((x, y) => x.name.localeCompare(y.name)));
         this.products.set(products.content.filter((p) => p.active));
         this.loadExisting();
       },
