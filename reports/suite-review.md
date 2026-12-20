@@ -19,8 +19,7 @@ Flaky rate of the week: <flaky / total, in percent>
 ## 2. Flaky tests
 
 A flaky test is a risk, not a pass. Each one gets a family, an owner and a date.
-Families (lecture 7.1): no waiting, fixed sleep, shared data, order dependence,
-environment.
+Families (lecture 7.1): timing, shared data, order, environment.
 
 | Test | Family | Owner | Fix before |
 | ---- | ------ | ----- | ---------- |
