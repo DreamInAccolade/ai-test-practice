@@ -2,7 +2,7 @@
 name: generate-api-tests
 description: Generate Playwright API tests from the OpenAPI document of InvoiceLab, covering status codes, response schemas, validation, roles and tenant isolation. Use when asked to write or extend REST API tests.
 argument-hint: '[endpoint or resource, for example /api/products]'
-allowed-tools: Read Grep Glob Edit Write Bash(curl -s http://localhost:4200/v3/api-docs*) Bash(npx playwright test *) Bash(npm run lint) Bash(npm run typecheck)
+allowed-tools: Read Grep Glob Bash(curl -s http://localhost:4200/v3/api-docs*) Bash(npx playwright test *) Bash(npm run lint) Bash(npm run typecheck)
 ---
 
 # Generate API tests

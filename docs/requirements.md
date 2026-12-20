@@ -9,6 +9,7 @@ document must be updated first. A test never takes its expected result from the 
 - **AUTH-1** A user signs in with an email and a password. A wrong email or password gives the same message:
   "Invalid email or password."
 - **AUTH-2** Every page except the login page needs a signed-in user. A visitor is sent to the login page.
+  Signing out ends the session: after it, the pages need a new sign in.
 - **AUTH-3** Two roles exist. An **admin** can do everything in the company. An **accountant** can do
   everything except deleting customers and invoices, and creating, editing or deleting products.
 - **AUTH-4** A user only sees and changes the data of their own company. The data of another company

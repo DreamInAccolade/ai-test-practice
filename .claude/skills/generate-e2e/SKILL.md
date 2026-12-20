@@ -2,7 +2,7 @@
 name: generate-e2e
 description: Generate Playwright TypeScript browser tests from an approved test plan in specs/, using the page objects and fixtures of this framework. Use when asked to write, add or generate UI or end-to-end tests.
 argument-hint: '[path to a plan in specs/] [optional scenario numbers]'
-allowed-tools: Read Grep Glob Edit Write Bash(npx playwright test *) Bash(npm run lint) Bash(npm run typecheck)
+allowed-tools: Read Grep Glob Bash(npx playwright test *) Bash(npm run lint) Bash(npm run typecheck)
 ---
 
 # Generate end-to-end tests

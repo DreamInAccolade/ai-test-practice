@@ -2,7 +2,7 @@
 name: review-tests
 description: Review Playwright test code for weak or missing assertions, unreliable locators, duplication, isolation problems and coverage gaps. Use after tests were written or generated, before they are committed.
 argument-hint: '[files or folder to review, default: changed files]'
-allowed-tools: Read Grep Glob Bash(git diff *) Bash(git status *) Bash(npx playwright test * --list) Bash(npm run lint)
+allowed-tools: Read Grep Glob Bash(git diff *) Bash(git status *) Bash(npx playwright test --list) Bash(npx playwright test --list *) Bash(npm run lint)
 disallowed-tools: Edit Write NotebookEdit
 ---
 
@@ -16,9 +16,8 @@ Not committed yet:
 
 !`git status --short -- tests src`
 
-Committed on this branch, against main:
-
-!`git diff --name-only main...HEAD -- tests src`
+If that list is empty, the work may already be committed: run `git diff --name-only main...HEAD -- tests src`
+yourself and review those files.
 
 ## Steps
 

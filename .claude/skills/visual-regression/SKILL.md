@@ -2,7 +2,7 @@
 name: visual-regression
 description: Capture and compare Playwright screenshot baselines for InvoiceLab pages, analyse visual differences including responsive layouts, and report them. Baselines are only updated after explicit human review. Use when asked about visual or screenshot tests.
 argument-hint: '[page or component] [optional: compare | add]'
-allowed-tools: Read Grep Glob Edit Write Bash(npm run test:visual) Bash(npx playwright test --project=visual *)
+allowed-tools: Read Grep Glob Bash(npm run test:visual) Bash(npx playwright test --project=visual *)
 ---
 
 # Visual regression

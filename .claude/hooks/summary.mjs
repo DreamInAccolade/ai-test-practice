@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Stop: when Claude finishes a turn, write a short summary of the last test run and of what the hooks did.
 // It only reports. It never blocks Claude from stopping.
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { config, readInput, root } from './lib.mjs';
 
@@ -36,5 +36,11 @@ if (existsSync(logFile)) {
 }
 
 const summary = lines.join(' ');
-writeFileSync(path.join(root, '.claude', 'logs', 'last-summary.txt'), summary + '\n', { flag: 'w' });
+try {
+  const logs = path.join(root, '.claude', 'logs');
+  mkdirSync(logs, { recursive: true });
+  writeFileSync(path.join(logs, 'last-summary.txt'), summary + '\n', { flag: 'w' });
+} catch {
+  // The summary on screen matters more than its copy on disk.
+}
 process.stdout.write(JSON.stringify({ systemMessage: summary }));

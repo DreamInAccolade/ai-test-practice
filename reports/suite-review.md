@@ -2,7 +2,7 @@
 
 Fifteen minutes, once a week. The numbers come from the pipeline, not from memory:
 open the last runs on the Actions page, read the summary of each run, or run
-`npm run ci:summary` on a downloaded `junit.xml`.
+`npm run ci:summary -- <file>` on a JUnit file of the artifacts (`junit/<name>.xml`).
 
 Week of: <date> Reviewed by: <name>
 

@@ -25,11 +25,18 @@ if (!file || !isTypeScript(file) || !isUnder(file, config.testPaths)) process.ex
 const absolute = path.join(root, file);
 if (!existsSync(absolute)) process.exit(0);
 
-function run(command, args, timeoutSeconds = 60) {
-  // shell: true lets Windows find npx.cmd. Arguments come from this script, never from a model.
-  const result = spawnSync([command, ...args].join(' '), {
+// Each tool is started with Node and an argument list, without a shell: a file name can never become a command,
+// and it works the same on Windows (no npx.cmd).
+const bin = {
+  prettier: 'node_modules/prettier/bin/prettier.cjs',
+  eslint: 'node_modules/eslint/bin/eslint.js',
+  tsc: 'node_modules/typescript/bin/tsc',
+  playwright: 'node_modules/@playwright/test/cli.js',
+};
+
+function run(tool, args, timeoutSeconds) {
+  const result = spawnSync(process.execPath, [path.join(root, bin[tool]), ...args], {
     cwd: root,
-    shell: true,
     encoding: 'utf8',
     timeout: timeoutSeconds * 1000,
     env: { ...process.env, FORCE_COLOR: '0', CI: '' },
@@ -37,24 +44,23 @@ function run(command, args, timeoutSeconds = 60) {
   return { ok: result.status === 0, output: `${result.stdout ?? ''}${result.stderr ?? ''}`.trim() };
 }
 
-const quoted = `"${file}"`;
 const done = [];
 
 if (config.format) {
-  const result = run('npx', ['prettier', '--write', '--log-level', 'warn', quoted]);
+  const result = run('prettier', ['--write', '--log-level', 'warn', file], 30);
   if (!result.ok) fail('format', `Prettier could not format ${file}:\n${result.output}`);
   done.push('format');
 }
 
 if (config.lint) {
-  const result = run('npx', ['eslint', '--fix', quoted]);
+  const result = run('eslint', ['--fix', file], 40);
   if (!result.ok)
     fail('lint', `ESLint found problems in ${file}. Fix them, do not disable the rules:\n${result.output}`);
   done.push('lint');
 }
 
 if (config.typecheck) {
-  const result = run('npx', ['tsc', '--noEmit', '--pretty', 'false'], 120);
+  const result = run('tsc', ['--noEmit', '--pretty', 'false'], 90);
   if (!result.ok)
     fail('typecheck', `TypeScript errors after the change to ${file}:\n${result.output.slice(0, 3000)}`);
   done.push('typecheck');
@@ -69,8 +75,8 @@ if (config.validateTests) {
 if (config.runTargetedTests && isSpec(file) && !file.includes('visual.spec')) {
   const project = file.startsWith('tests/api/') ? 'api' : file.endsWith('.setup.ts') ? 'setup' : 'chromium';
   const result = run(
-    'npx',
-    ['playwright', 'test', quoted, `--project=${project}`, '--reporter=line'],
+    'playwright',
+    ['test', file, `--project=${project}`, '--reporter=line'],
     config.targetedTestTimeoutSeconds,
   );
   if (!result.ok) {

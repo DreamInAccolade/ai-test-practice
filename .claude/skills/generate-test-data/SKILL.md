@@ -2,7 +2,7 @@
 name: generate-test-data
 description: Create synthetic, deterministic test data and factories for InvoiceLab, with valid, invalid and boundary-value datasets. Use when tests need new data builders, datasets for data-driven tests, or fixtures.
 argument-hint: '[entity or field, for example product, or invoice dates]'
-allowed-tools: Read Grep Glob Edit Write Bash(curl -s http://localhost:4200/v3/api-docs*) Bash(npm run typecheck) Bash(npm run lint)
+allowed-tools: Read Grep Glob Bash(curl -s http://localhost:4200/v3/api-docs*) Bash(npm run typecheck) Bash(npm run lint)
 ---
 
 # Generate test data

@@ -2,7 +2,7 @@
 name: fix-flaky-tests
 description: Diagnose a flaky or intermittently failing Playwright test from its trace and repeated runs, find the root cause (synchronization, isolation, data) and propose the smallest fix. Use when a test passes sometimes and fails sometimes.
 argument-hint: '[test file or title]'
-allowed-tools: Read Grep Glob Edit Bash(npx playwright test *) Bash(npx playwright show-trace *) Bash(npm run lab -- status)
+allowed-tools: Read Grep Glob Bash(npx playwright test *) Bash(npx playwright show-trace *) Bash(npm run lab -- status)
 ---
 
 # Diagnose and fix a flaky test
@@ -15,6 +15,7 @@ A flaky test is a bug report with a missing title. First find out whose bug it i
 
 1. Reproduce and measure. Run the target alone, many times, with traces:
    `npx playwright test <target> --project=chromium --repeat-each=10 --trace=retain-on-failure --reporter=line`
+   (use `--project=api` for a file under `tests/api/`).
    Record how many runs failed. Then run it once with the whole file and once with `--workers=4` to see whether it only fails in company.
 2. Read the evidence of a FAILED run: the error, the `error-context.md` file and the trace in `test-results/`. Note the last action and what the page showed.
 3. Classify the cause with [causes.md](causes.md). State it in one sentence, with the evidence.
@@ -46,4 +47,4 @@ A short diagnosis report and, only when the test was at fault, a minimal diff.
 ## Troubleshooting
 
 - It only fails in CI: compare workers, CPU and data. Ask for the trace artifact of the failed CI run.
-- It only fails with other tests: suspect shared data or state left behind, see "Isolation" in causes.md.
+- It only fails with other tests: suspect shared data or state left behind, see the family "Shared data" and "Order" in causes.md.

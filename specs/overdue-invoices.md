@@ -17,8 +17,6 @@
 | --- | ---------------------------------------------------------------------------------------- |
 | AC1 | A sent invoice with a due date in the past shows "Overdue", in the list and on its page. |
 | AC2 | A draft, a paid or a cancelled invoice is never overdue, whatever its due date.          |
-| AC3 | A sent invoice with a due date in the future is not overdue.                             |
-| AC4 | The dashboard counts the overdue invoices of the company (DASH-1).                       |
 
 ## Scenarios
 
@@ -77,16 +75,16 @@ an issue date 40 days ago and a due date 10 days ago (far from the boundary on p
 
 ## Traceability
 
-| Criterion | Scenarios                                                         |
-| --------- | ----------------------------------------------------------------- |
-| AC1       | 1.1, 2.1                                                          |
-| AC2       | 1.2, 2.1 (draft and paid. Cancelled: not automated, see below)    |
-| AC3       | every other invoice test creates invoices due in 30 days: no test |
-| AC4       | not automated, see below                                          |
+| Criterion | Scenarios                                              |
+| --------- | ------------------------------------------------------ |
+| AC1       | 1.1, 2.1                                               |
+| AC2       | 1.2, 2.1 (draft and paid. Cancelled: see Out of scope) |
 
 ## Out of scope
 
 - The boundary "due today" and "due yesterday": depends on the server clock (see Open questions).
-- The dashboard counter (AC4) on the Acme company: other tests create invoices at the same time, so an exact
+- A sent invoice due in the future is not overdue: every other invoice test creates invoices due in 30 days
+  and none shows the badge. No test of its own.
+- The overdue counter of the dashboard (DASH-1) on the Acme company: other tests create invoices at the same time, so an exact
   count cannot be asserted. The dashboard tests read the stable company.
 - A cancelled overdue invoice: same code path as paid, low risk, left for exploratory testing.

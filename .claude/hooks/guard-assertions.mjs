@@ -23,7 +23,9 @@ if (input.tool_name === 'Write' || tool.code !== undefined) {
   after = tool.new_string ?? '';
 }
 
-const count = (text, pattern) => (text.match(pattern) ?? []).length;
+// Comments are removed first: an assertion that was commented out is an assertion that is gone.
+const code = (text) => text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
+const count = (text, pattern) => (code(text).match(pattern) ?? []).length;
 const findings = [];
 
 const assertionsBefore = count(before, /\bexpect(?:\.soft|\.poll)?\s*\(|\bexpect[A-Z]\w*\s*\(/g);
@@ -49,7 +51,6 @@ if (added(/\btry\s*\{/g)) findings.push('adds try/catch, which can swallow a fai
 if (added(/maxDiffPixel(?:s|Ratio)|threshold:/g)) findings.push('loosens a screenshot comparison');
 
 // Same tests, same assertions, different expectation: the quiet way to hide a defect.
-const code = (text) => text.replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '');
 const matchers = (text) =>
   [...code(text).matchAll(/\.(to[A-Z]\w*)\(([^()]*)\)/g)].map((m) => [m[1], m[2].trim()]);
 const numbers = (text) => (code(text).match(/(?<![\w.$])\d+(?:\.\d+)?(?![\w.])/g) ?? []).sort();

@@ -13,7 +13,8 @@ Results to analyse: $ARGUMENTS
 
 1. Summarise the run with the script (it reads the JUnit file, no guessing):
    `node scripts/summarize-junit.mjs <path to junit.xml>`
-   Default path: `test-results/junit.xml`. If you were given a folder (downloaded pipeline artifacts),
+   Default path: `test-results/junit.xml` (a local run with `CI` set). The pipeline writes `junit/<name>.xml`
+   in each artifact. If you were given a folder (downloaded pipeline artifacts),
    find every `*.xml` under it and run the script once per file: one file per test run (api, smoke, each browser).
 2. For each FAILED test, read its error. Group failures that share a cause.
 3. For each FLAKY test (failed, then passed on retry), note it. A flaky test is a risk, not a pass.

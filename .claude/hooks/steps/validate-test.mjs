@@ -23,6 +23,8 @@ export function validateTest(absoluteFile, relativeName) {
     for (const [pattern, message] of rules) {
       // The one documented skip of the repository lives in the setup file.
       if (relativeName.endsWith('auth.setup.ts') && message.startsWith('skipped test')) continue;
+      // The demo password has one home: the users file.
+      if (relativeName === 'src/data/users.ts' && message.startsWith('password written')) continue;
       if (pattern.test(line)) problems.push(`${relativeName}:${index + 1} ${message}`);
     }
   });
