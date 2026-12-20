@@ -23,13 +23,13 @@ import { problemOf } from '../shared/format';
           <label for="email">Email</label>
           <input id="email" type="email" formControlName="email" autocomplete="username"
                  [attr.aria-invalid]="emailError() ? 'true' : null" aria-describedby="email-error" />
-          <p class="field-error" id="email-error">{{ emailError() }}</p>
+          <p class="field-error" id="email-error" data-testid="email-error">{{ emailError() }}</p>
         </div>
         <div class="field">
           <label for="password">Password</label>
           <input id="password" type="password" formControlName="password" autocomplete="current-password"
                  [attr.aria-invalid]="passwordError() ? 'true' : null" aria-describedby="password-error" />
-          <p class="field-error" id="password-error">{{ passwordError() }}</p>
+          <p class="field-error" id="password-error" data-testid="password-error">{{ passwordError() }}</p>
         </div>
         <button type="submit" class="btn btn-primary" [disabled]="busy()">
           {{ busy() ? 'Signing in…' : 'Sign in' }}

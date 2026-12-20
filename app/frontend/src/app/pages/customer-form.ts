@@ -21,12 +21,12 @@ type Field = 'name' | 'email' | 'phone' | 'city' | 'country' | 'vatNumber';
       <div class="field">
         <label for="name">Name</label>
         <input id="name" formControlName="name" [attr.aria-invalid]="message('name') ? 'true' : null" aria-describedby="name-error" />
-        <p class="field-error" id="name-error">{{ message('name') }}</p>
+        <p class="field-error" id="name-error" data-testid="name-error">{{ message('name') }}</p>
       </div>
       <div class="field">
         <label for="email">Email</label>
         <input id="email" type="email" formControlName="email" [attr.aria-invalid]="message('email') ? 'true' : null" aria-describedby="email-error" />
-        <p class="field-error" id="email-error">{{ message('email') }}</p>
+        <p class="field-error" id="email-error" data-testid="email-error">{{ message('email') }}</p>
       </div>
       <div class="field">
         <!-- Planted defect UI_A11Y: the phone field loses its label. -->
@@ -34,25 +34,25 @@ type Field = 'name' | 'email' | 'phone' | 'city' | 'country' | 'vatNumber';
           <label for="phone">Phone</label>
         }
         <input id="phone" formControlName="phone" [attr.placeholder]="lab.on('UI_A11Y') ? 'Phone' : null" aria-describedby="phone-error" />
-        <p class="field-error" id="phone-error">{{ message('phone') }}</p>
+        <p class="field-error" id="phone-error" data-testid="phone-error">{{ message('phone') }}</p>
       </div>
       <div class="field-row">
         <div class="field">
           <label for="city">City</label>
           <input id="city" formControlName="city" aria-describedby="city-error" />
-          <p class="field-error" id="city-error">{{ message('city') }}</p>
+          <p class="field-error" id="city-error" data-testid="city-error">{{ message('city') }}</p>
         </div>
         <div class="field">
           <label for="country">Country</label>
           <input id="country" formControlName="country" aria-describedby="country-error" />
-          <p class="field-error" id="country-error">{{ message('country') }}</p>
+          <p class="field-error" id="country-error" data-testid="country-error">{{ message('country') }}</p>
         </div>
       </div>
       <div class="field">
         <label for="vatNumber">VAT number</label>
         <input id="vatNumber" formControlName="vatNumber" [attr.aria-invalid]="message('vatNumber') ? 'true' : null" aria-describedby="vat-hint vat-error" />
         <p class="hint" id="vat-hint">Optional. Example: FR12345678901</p>
-        <p class="field-error" id="vat-error">{{ message('vatNumber') }}</p>
+        <p class="field-error" id="vat-error" data-testid="vat-error">{{ message('vatNumber') }}</p>
       </div>
       <div class="form-actions">
         <a class="btn" routerLink="/customers">Cancel</a>

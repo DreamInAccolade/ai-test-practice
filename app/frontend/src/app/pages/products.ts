@@ -28,24 +28,24 @@ import { Toast } from '../shared/toast';
           <div class="field">
             <label for="sku">SKU</label>
             <input id="sku" formControlName="sku" aria-describedby="sku-error" />
-            <p class="field-error" id="sku-error">{{ message('sku') }}</p>
+            <p class="field-error" id="sku-error" data-testid="sku-error">{{ message('sku') }}</p>
           </div>
           <div class="field">
             <label for="product-name">Name</label>
             <input id="product-name" formControlName="name" aria-describedby="product-name-error" />
-            <p class="field-error" id="product-name-error">{{ message('name') }}</p>
+            <p class="field-error" id="product-name-error" data-testid="product-name-error">{{ message('name') }}</p>
           </div>
         </div>
         <div class="field-row">
           <div class="field">
             <label for="unitPrice">Unit price (EUR)</label>
             <input id="unitPrice" type="number" step="0.01" min="0" formControlName="unitPrice" aria-describedby="unitPrice-error" />
-            <p class="field-error" id="unitPrice-error">{{ message('unitPrice') }}</p>
+            <p class="field-error" id="unitPrice-error" data-testid="unitPrice-error">{{ message('unitPrice') }}</p>
           </div>
           <div class="field">
             <label for="taxRate">Tax rate (%)</label>
             <input id="taxRate" type="number" step="0.01" min="0" max="100" formControlName="taxRate" aria-describedby="taxRate-error" />
-            <p class="field-error" id="taxRate-error">{{ message('taxRate') }}</p>
+            <p class="field-error" id="taxRate-error" data-testid="taxRate-error">{{ message('taxRate') }}</p>
           </div>
         </div>
         <div class="field check">

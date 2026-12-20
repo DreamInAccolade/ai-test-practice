@@ -31,7 +31,7 @@ import { Toast } from '../shared/toast';
     </main>
     <div class="toast-area" role="status" aria-live="polite">
       @if (toast.message()) {
-        <p class="toast">{{ toast.message() }}</p>
+        <p class="toast" data-testid="toast">{{ toast.message() }}</p>
       }
     </div>
   `,

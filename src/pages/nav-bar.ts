@@ -15,7 +15,7 @@ export class NavBar {
     this.accountRole = page.getByTestId('account-role');
     this.accountTenant = page.getByTestId('account-tenant');
     this.signOut = page.getByRole('button', { name: 'Sign out' });
-    this.toast = page.locator('.toast');
+    this.toast = page.getByTestId('toast');
   }
 
   link(name: 'Dashboard' | 'Customers' | 'Products' | 'Invoices'): Locator {

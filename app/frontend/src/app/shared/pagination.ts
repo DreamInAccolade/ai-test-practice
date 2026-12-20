@@ -10,7 +10,7 @@ import { ChangeDetectionStrategy, Component, computed, input, output } from '@an
         <button type="button" class="btn" [disabled]="page() <= 0" (click)="pageChange.emit(page() - 1)">
           Previous
         </button>
-        <span aria-current="page">Page {{ page() + 1 }} of {{ pages() }}</span>
+        <span aria-current="page" data-testid="current-page">Page {{ page() + 1 }} of {{ pages() }}</span>
         <button type="button" class="btn" [disabled]="page() >= pages() - 1" (click)="pageChange.emit(page() + 1)">
           Next
         </button>

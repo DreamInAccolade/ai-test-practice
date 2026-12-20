@@ -29,18 +29,18 @@ interface LineDraft {
             <option [value]="customer.id" [selected]="customer.id === customerId()">{{ customer.name }}</option>
           }
         </select>
-        <p class="field-error" id="customer-error">{{ errors()['customerId'] }}</p>
+        <p class="field-error" id="customer-error" data-testid="customer-error">{{ errors()['customerId'] }}</p>
       </div>
       <div class="field-row">
         <div class="field">
           <label for="issueDate">Issue date</label>
           <input id="issueDate" type="date" [value]="issueDate()" (input)="issueDate.set($any($event.target).value)" aria-describedby="issueDate-error" />
-          <p class="field-error" id="issueDate-error">{{ errors()['issueDate'] }}</p>
+          <p class="field-error" id="issueDate-error" data-testid="issueDate-error">{{ errors()['issueDate'] }}</p>
         </div>
         <div class="field">
           <label for="dueDate">Due date</label>
           <input id="dueDate" type="date" [value]="dueDate()" (input)="dueDate.set($any($event.target).value)" aria-describedby="dueDate-error" />
-          <p class="field-error" id="dueDate-error">{{ errors()['dueDate'] }}</p>
+          <p class="field-error" id="dueDate-error" data-testid="dueDate-error">{{ errors()['dueDate'] }}</p>
         </div>
       </div>
       <fieldset>

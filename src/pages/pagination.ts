@@ -11,7 +11,7 @@ export class Pagination {
     const nav = scope.getByRole('navigation', { name: 'Pagination' });
     this.previous = nav.getByRole('button', { name: 'Previous' });
     this.next = nav.getByRole('button', { name: 'Next' });
-    this.current = nav.locator('[aria-current="page"]');
+    this.current = nav.getByTestId('current-page');
     this.total = nav.getByTestId('total-count');
   }
 }

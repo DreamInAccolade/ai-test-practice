@@ -39,6 +39,6 @@ export class CustomerFormPage {
 
   /** The validation message shown under a field. */
   fieldError(field: 'name' | 'email' | 'vat'): Locator {
-    return this.page.locator(`#${field}-error`);
+    return this.page.getByTestId(`${field}-error`);
   }
 }
