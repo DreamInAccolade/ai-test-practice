@@ -9,3 +9,4 @@ dist/
 .angular/
 .claude/logs/
 .claude/settings.local.json
+junit/

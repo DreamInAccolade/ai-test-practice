@@ -68,16 +68,16 @@ build-web:
     - npx --yes wait-on --timeout 120000 http://localhost:8080/actuator/health http://localhost:4200
   artifacts:
     when: always
-    paths: [test-results/, blob-report/, api.log]
+    paths: [test-results/, blob-report/, junit/, api.log]
     reports:
-      junit: test-results/junit*.xml
+      junit: junit/*.xml
     expire_in: 2 weeks
 
 smoke:
   extends: .playwright
   script:
-    - PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/junit-api.xml PLAYWRIGHT_BLOB_OUTPUT_NAME=api.zip npx playwright test --project=api
-    - PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/junit-smoke.xml PLAYWRIGHT_BLOB_OUTPUT_NAME=smoke.zip npx playwright test --project=chromium --grep @smoke
+    - PLAYWRIGHT_JUNIT_OUTPUT_FILE=junit/api.xml PLAYWRIGHT_BLOB_OUTPUT_DIR=blob-report/api PLAYWRIGHT_BLOB_OUTPUT_NAME=api.zip npx playwright test --project=api
+    - PLAYWRIGHT_JUNIT_OUTPUT_FILE=junit/smoke.xml PLAYWRIGHT_BLOB_OUTPUT_DIR=blob-report/smoke PLAYWRIGHT_BLOB_OUTPUT_NAME=smoke.zip npx playwright test --project=chromium --grep @smoke
 
 regression:
   extends: .playwright
@@ -91,7 +91,7 @@ regression:
       - PROJECT: [chromium, firefox, webkit]
   variables:
     PLAYWRIGHT_BLOB_OUTPUT_NAME: '$PROJECT.zip'
-    PLAYWRIGHT_JUNIT_OUTPUT_FILE: 'test-results/junit-$PROJECT.xml'
+    PLAYWRIGHT_JUNIT_OUTPUT_FILE: 'junit/$PROJECT.xml'
   script:
     - npx playwright test --project=$PROJECT
 

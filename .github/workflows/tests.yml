@@ -58,17 +58,20 @@ jobs:
       - name: API tests
         run: npx playwright test --project=api
         env:
+          # Each run gets its own folders: a new run empties test-results/ and its blob folder.
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report/api
           PLAYWRIGHT_BLOB_OUTPUT_NAME: api.zip
-          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-api.xml
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: junit/api.xml
       - name: Smoke tests in Chromium
         run: npx playwright test --project=chromium --grep @smoke
         env:
+          PLAYWRIGHT_BLOB_OUTPUT_DIR: blob-report/smoke
           PLAYWRIGHT_BLOB_OUTPUT_NAME: smoke.zip
-          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-smoke.xml
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: junit/smoke.xml
       - name: Summary on the run page
         if: ${{ !cancelled() }}
         run: |
-          for file in test-results/junit-api.xml test-results/junit-smoke.xml; do
+          for file in junit/api.xml junit/smoke.xml; do
             { echo "### $file"; echo '```'; node scripts/summarize-junit.mjs "$file" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
           done
       - name: Application logs
@@ -81,6 +84,7 @@ jobs:
           path: |
             test-results/
             blob-report/
+            junit/
           retention-days: 14
 
   regression:
@@ -110,11 +114,11 @@ jobs:
         run: npx playwright test --project=${{ matrix.project }}
         env:
           PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ matrix.project }}.zip
-          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-${{ matrix.project }}.xml
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: junit/${{ matrix.project }}.xml
       - name: Summary on the run page
         if: ${{ !cancelled() }}
         run: |
-          { echo "### ${{ matrix.project }}"; echo '```'; node scripts/summarize-junit.mjs "test-results/junit-${{ matrix.project }}.xml" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          { echo "### ${{ matrix.project }}"; echo '```'; node scripts/summarize-junit.mjs "junit/${{ matrix.project }}.xml" || true; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - name: Application logs
         if: ${{ failure() }}
         run: docker compose -f app/docker-compose.yml logs --no-color --tail=200
@@ -125,6 +129,7 @@ jobs:
           path: |
             test-results/
             blob-report/
+            junit/
           retention-days: 14
 
   report:
