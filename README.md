@@ -11,6 +11,7 @@ framework, and the Claude Code skills, subagents and hooks that turn it into an 
 | `src/`               | Page objects, fixtures, typed API client, contract checks, data factories    |
 | `tests/e2e/`         | Browser tests: login, customers, invoices, dashboard, accessibility, visual  |
 | `tests/api/`         | API tests: CRUD, validation, roles, tenant isolation, OpenAPI contract       |
+| `docs/`              | `requirements.md`: the business rules the tests are written against          |
 | `specs/`             | Test plans in Markdown                                                       |
 | `.claude/skills/`    | 10 skills: `/test-plan`, `/generate-e2e`, `/review-tests`, `/bug-report` ... |
 | `.claude/agents/`    | 5 QA subagents and the 3 Playwright agents (planner, generator, healer)      |

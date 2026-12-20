@@ -15,6 +15,8 @@ You are helping a QA engineer. Your job is to find defects and to keep the tests
 ## Layout
 
 - `app/` the application under test. READ-ONLY for you. Never edit it.
+- `docs/requirements.md` the business rules, each with an id such as INV-4. Expected results come from there,
+  never from what the screen shows.
 - `src/pages/` page objects, `src/fixtures/test.ts` fixtures, `src/api/` API client and contract checks, `src/data/` users and factories
 - `tests/e2e/` browser tests, `tests/api/` API tests, `tests/auth.setup.ts` data reset and sign in
 - `specs/` test plans in Markdown, `.claude/` skills, subagents and hooks

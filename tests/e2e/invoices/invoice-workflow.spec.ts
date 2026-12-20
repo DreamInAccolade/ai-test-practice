@@ -1,7 +1,8 @@
 import { expect, test } from '../../../src/fixtures/test';
 import { buildCustomer, buildInvoice } from '../../../src/data/factories';
 
-// The invoice workflow, the heart of the application. Slow UI steps that are not under test are replaced by API calls.
+// Plan: specs/invoice-workflow.md. Rules: INV-1 to INV-9 in docs/requirements.md.
+// Slow UI steps that are not under test are replaced by API calls.
 
 test(
   'create an invoice with two lines and check the totals',
