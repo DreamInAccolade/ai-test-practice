@@ -15,7 +15,7 @@ public enum Defect {
     SLOW_DASHBOARD("API", "The dashboard endpoint answers after a random delay of 1.5 to 4 seconds."),
     UI_A11Y("UI", "The customer form loses a label and the primary button gets a low contrast colour."),
     UI_VISUAL("UI", "The dashboard cards shift and one changes its font size."),
-    UI_LOGOUT("UI", "Logout returns to the login page but keeps the session token in the browser.");
+    UI_LOGOUT("UI", "Sign out keeps the session token in the browser, so the user stays signed in.");
 
     public final String layer;
     public final String description;

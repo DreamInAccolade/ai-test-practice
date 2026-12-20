@@ -88,8 +88,10 @@ npm run lint && npm run typecheck
 
 Open the folder with `claude`. `CLAUDE.md` gives Claude the rules of this framework, `.mcp.json` connects the
 Playwright MCP servers, and the hooks in `.claude/settings.json` format, lint, type check and run the changed tests
-after every edit. They also stop any edit of `app/` and ask you before an edit that weakens a test.
+after every edit. They also stop any edit of `app/` and ask you before an edit that weakens a test or changes what it expects.
 Claude Code asks you to trust the folder the first time: project hooks and MCP servers only run in a trusted folder.
+
+Something does not work? See [TROUBLESHOOTING.md](TROUBLESHOOTING.md).
 
 AI tools cost money: Claude Code needs a paid plan or API credits. Everything in sections 1 to 4, 7 and 8 works without it.
 
