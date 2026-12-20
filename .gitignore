@@ -1,0 +1,9 @@
+node_modules/
+playwright-report/
+test-results/
+blob-report/
+playwright/.auth/
+.env
+target/
+dist/
+.angular/
