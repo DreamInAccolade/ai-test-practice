@@ -74,7 +74,7 @@ export async function login(request: APIRequestContext, user: UserKey): Promise<
 
 /**
  * A thin, typed client for one signed-in user.
- * Methods that end with "Response" return the raw response, for tests that check status codes and errors.
+ * get, post, put, patch and delete return the raw response, for tests that check status codes and errors.
  * The other methods expect success and return the parsed body, for arranging test data.
  */
 export class ApiClient {

@@ -8,7 +8,7 @@ public enum Defect {
     TOTAL_ROUNDING("API", "Invoice tax is truncated per line instead of rounded half up, so some totals are one cent short."),
     TENANT_LEAK("API", "GET /api/invoices/{id} does not check the tenant: a user can read another company's invoice."),
     ROLE_DELETE("API", "An accountant can delete a customer although only an admin may."),
-    PAGINATION_OVERLAP("API", "Customer pages after the first start one row early: a row repeats and the last customer never shows."),
+    PAGINATION_OVERLAP("API", "Customer pages after the first start one row early: a customer shows on two pages, and on a full last page one is never shown."),
     NEGATIVE_QUANTITY("API", "Invoice lines accept zero and negative quantities."),
     PAID_EDITABLE("API", "Status rules are not enforced: a paid invoice can go back to draft and be edited."),
     SEARCH_CASE("API", "Customer search is case sensitive."),

@@ -20,7 +20,9 @@
       "Edit(./.claude/hooks/**)",
       "Edit(./.claude/settings.json)",
       "Bash(git push *)",
-      "Bash(npx playwright test * --update-snapshots*)"
+      "Bash(npx playwright test * --update-snapshots*)",
+      "Bash(npm run contract:approve*)",
+      "Edit(./contract/**)"
     ]
   },
   "hooks": {

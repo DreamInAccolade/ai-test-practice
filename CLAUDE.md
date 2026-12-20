@@ -46,4 +46,5 @@ A failing test that shows a real defect is a success of the suite.
 
 - Plan before code: for a new feature, write or update a plan in `specs/` and wait for the human to approve it.
 - Keep changes small and show the diff. A human reviews every change before it is committed.
-- Do not commit, push or update screenshot baselines. The human does that.
+- Do not commit, push, update screenshot baselines or run `npm run contract:approve`. The human does that,
+  after reviewing the change.

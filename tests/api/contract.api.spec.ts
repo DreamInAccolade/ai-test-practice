@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { Contract } from '../../src/api/contract';
 import { buildCustomer, buildInvoice } from '../../src/data/factories';
 import { expect, test } from '../../src/fixtures/test';
 
 // Contract tests: real answers are validated against the schemas of the published OpenAPI document.
-// They catch a renamed field, a changed type or a missing property before any consumer breaks.
+// The document is generated from the code, so it changes when the code changes. The approved copy in
+// contract/openapi.approved.json is the reviewed version: a renamed field, a changed type or a removed
+// property makes the comparison fail before any consumer breaks.
 let contract: Contract;
 
 test.beforeAll(async ({ request }) => {
@@ -24,6 +27,15 @@ test('the OpenAPI document describes every resource', async ({ request }) => {
       '/api/dashboard',
     ]),
   );
+});
+
+test('the published contract is the approved one', async ({ request }) => {
+  const published = await (await request.get('/v3/api-docs')).json();
+  const approved = JSON.parse(readFileSync('contract/openapi.approved.json', 'utf8'));
+
+  // A deliberate change of the API? Review it, then run: npm run contract:approve
+  expect(published.paths).toEqual(approved.paths);
+  expect(published.components.schemas).toEqual(approved.components.schemas);
 });
 
 test('customer answers match the contract', async ({ api }) => {
@@ -50,6 +62,10 @@ test('invoice answers match the contract in every status', async ({ api }) => {
   contract.expectMatches('InvoiceResponse', draft);
   contract.expectMatches('InvoiceResponse', await api.setInvoiceStatus(draft.id, 'SENT'));
   contract.expectMatches('InvoiceResponse', await api.setInvoiceStatus(draft.id, 'PAID'));
+  const cancelled = await api.createInvoice(
+    buildInvoice(customer.id, [{ productId: product!.id, quantity: 1 }]),
+  );
+  contract.expectMatches('InvoiceResponse', await api.setInvoiceStatus(cancelled.id, 'CANCELLED'));
   contract.expectMatches(
     'PageResponseInvoiceSummary',
     await (await api.get('/api/invoices', { size: 5 })).json(),

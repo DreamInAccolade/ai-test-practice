@@ -62,7 +62,7 @@ npm run lab -- reset                  # reload the seed data
 | `TOTAL_ROUNDING`     | API   | Tax is truncated instead of rounded: totals one cent short |
 | `TENANT_LEAK`        | API   | A company can read an invoice of another company           |
 | `ROLE_DELETE`        | API   | An accountant can delete a customer                        |
-| `PAGINATION_OVERLAP` | API   | A row repeats across pages and the last one never shows    |
+| `PAGINATION_OVERLAP` | API   | Pages overlap: a customer shows on two pages               |
 | `NEGATIVE_QUANTITY`  | API   | Invoice lines accept zero and negative quantities          |
 | `PAID_EDITABLE`      | API   | A paid invoice can be changed                              |
 | `SEARCH_CASE`        | API   | Customer search is case sensitive                          |

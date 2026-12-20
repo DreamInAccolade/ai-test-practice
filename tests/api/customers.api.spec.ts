@@ -19,7 +19,7 @@ test.describe('create and read', () => {
     expect(await fetched.json()).toEqual(customer);
   });
 
-  test('the email is stored in lower case and trimmed', async ({ api }) => {
+  test('the name is trimmed and the email is stored in lower case', async ({ api }) => {
     const data = buildCustomer();
 
     const customer = await api.createCustomer({
@@ -118,11 +118,13 @@ test.describe('update and delete', () => {
   test('DELETE removes the customer: 204, then 404', async ({ api }) => {
     const customer = await api.createCustomer(buildCustomer());
 
-    const deleted = await api.delete(`/api/customers/${customer.id}`);
+    const path = `/api/customers/${customer.id}`;
+
+    const deleted = await api.delete(path);
 
     expect(deleted.status()).toBe(204);
-    expect((await api.get(`/api/customers/${customer.id}`)).status()).toBe(404);
-    expect((await api.delete(`/api/customers/${customer.id}`)).status()).toBe(404);
+    expect((await api.get(path)).status()).toBe(404);
+    expect((await api.delete(path)).status()).toBe(404);
   });
 });
 

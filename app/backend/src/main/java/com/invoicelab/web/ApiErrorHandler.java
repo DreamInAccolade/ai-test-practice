@@ -12,7 +12,11 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-/** Every error leaves the API as an RFC 9457 problem document (application/problem+json). */
+/**
+ * Every error raised by the application leaves the API as an RFC 9457 problem document
+ * (application/problem+json). The 401 for a missing or invalid token comes from the security
+ * layer before this handler, and has no body.
+ */
 @RestControllerAdvice
 public class ApiErrorHandler {
 
