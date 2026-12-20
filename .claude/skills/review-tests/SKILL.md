@@ -10,9 +10,15 @@ disallowed-tools: Edit Write NotebookEdit
 
 Review: $ARGUMENTS
 
-If nothing was given, review the test files changed against the main branch:
+If nothing was given, review the changed test files.
 
-!`git diff --name-only main... -- tests src 2>/dev/null || git status --short -- tests src`
+Not committed yet:
+
+!`git status --short -- tests src`
+
+Committed on this branch, against main:
+
+!`git diff --name-only main...HEAD -- tests src`
 
 ## Steps
 

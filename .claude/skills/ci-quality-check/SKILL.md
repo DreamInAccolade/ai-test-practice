@@ -1,7 +1,7 @@
 ---
 name: ci-quality-check
 description: Analyse the results of a CI test run (JUnit, JSON or HTML report artifacts), list failed and flaky tests, compare with the release criteria and recommend whether the release can proceed. Use after a pipeline run or before a release decision.
-argument-hint: '[path to the downloaded results, default: test-results/]'
+argument-hint: '[a junit.xml file, or a folder of downloaded pipeline artifacts]'
 allowed-tools: Read Grep Glob Write Bash(node scripts/summarize-junit.mjs *)
 ---
 
@@ -13,7 +13,8 @@ Results to analyse: $ARGUMENTS
 
 1. Summarise the run with the script (it reads the JUnit file, no guessing):
    `node scripts/summarize-junit.mjs <path to junit.xml>`
-   Default path: `test-results/junit.xml`.
+   Default path: `test-results/junit.xml`. If you were given a folder (downloaded pipeline artifacts),
+   find every `*.xml` under it and run the script once per file: one file per test run (api, smoke, each browser).
 2. For each FAILED test, read its error. Group failures that share a cause.
 3. For each FLAKY test (failed, then passed on retry), note it. A flaky test is a risk, not a pass.
 4. Compare the numbers with [release-criteria.md](release-criteria.md), one criterion per line: met or not met, with the number.
@@ -33,7 +34,7 @@ Results to analyse: $ARGUMENTS
 
 ## Example
 
-`/ci-quality-check artifacts/run-482/junit.xml`
+`/ci-quality-check artifacts/run-482`
 
 ## Check your work
 
