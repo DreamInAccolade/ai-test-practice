@@ -10,3 +10,4 @@ dist/
 .claude/logs/
 .claude/settings.local.json
 junit/
+artifacts/

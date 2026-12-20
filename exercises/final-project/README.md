@@ -29,16 +29,13 @@ subagents, an independent review, a pipeline, and a decision at the end that is 
 
 ## The bug hunt (lecture 10.3)
 
-When your suite is green, ask someone to switch on defects without telling you which, or draw them yourself:
+When your suite is green, ask someone to switch on three defects without telling you which
+(`npm run lab -- on <NAME>`, the eleven names are in `npm run lab -- status`), or draw three names yourself
+without looking.
 
-```bash
-npm run lab -- on TENANT_LEAK
-npm run lab -- on NEGATIVE_QUANTITY
-npm run lab -- on UI_LOGOUT
-```
-
-Run the suite, let the `failure-diagnosis-agent` classify each failure, and write one bug report per cause.
-Then `npm run lab -- off`. Eleven defects exist (`npm run lab -- status`): try others.
+Run the suite, let the `failure-diagnosis-agent` classify each failure, and keep one bug report per cause.
+Then `npm run lab -- off`. Two defects give no red test in the api and chromium projects: `SLOW_DASHBOARD`
+(on purpose, lecture 7.1) and `UI_VISUAL` (the visual tests run in their own project, with your own baselines).
 
 ## Reference solution
 
