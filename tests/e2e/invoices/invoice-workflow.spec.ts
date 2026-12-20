@@ -56,6 +56,7 @@ test('a line can be removed, but never the last one', async ({ invoiceForm }) =>
   await expect(invoiceForm.line(1).remove).toBeDisabled();
 });
 
+// Plan: specs/invoice-lifecycle.md. Generated from the plan, then moved to the page objects and reviewed.
 test.describe('with a draft invoice created through the API', () => {
   let invoiceId: number;
   let invoiceNumber: string;
