@@ -11,9 +11,10 @@ export default defineConfig({
   forbidOnly: isCI,
   // Retries are for CI only. Locally a failure should be loud, and a retry that passes is reported as flaky.
   retries: isCI ? 2 : 0,
-  workers: isCI ? 2 : undefined,
+  // One worker in CI, as the Playwright docs advise: stable and reproducible. Speed comes from sharding jobs.
+  workers: isCI ? 1 : undefined,
   reporter: isCI
-    ? [['list'], ['html', { open: 'never' }], ['junit', { outputFile: 'test-results/junit.xml' }], ['github']]
+    ? [['list'], ['blob'], ['junit', { outputFile: 'test-results/junit.xml' }], ['github']]
     : [['list'], ['html', { open: 'never' }]],
   timeout: 30_000,
   expect: { timeout: 5_000 },

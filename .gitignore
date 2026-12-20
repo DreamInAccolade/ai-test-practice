@@ -7,3 +7,5 @@ playwright/.auth/
 target/
 dist/
 .angular/
+.claude/logs/
+.claude/settings.local.json

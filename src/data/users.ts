@@ -2,7 +2,7 @@
  * Demo accounts of the training app. They are synthetic, never real people.
  * The password comes from the environment so that CI can inject it as a secret.
  */
-export const PASSWORD = process.env.INVOICELAB_PASSWORD ?? 'Invoice!Lab1';
+export const PASSWORD = process.env.INVOICELAB_PASSWORD || 'Invoice!Lab1';
 
 export const users = {
   /** Admin of Acme Trading, the sandbox company where tests create and change data. */

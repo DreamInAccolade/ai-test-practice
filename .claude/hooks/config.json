@@ -1,0 +1,12 @@
+{
+  "protectedPaths": ["app/"],
+  "allowAppEdits": false,
+  "testPaths": ["tests/", "src/"],
+  "format": true,
+  "lint": true,
+  "typecheck": true,
+  "validateTests": true,
+  "runTargetedTests": true,
+  "targetedTestTimeoutSeconds": 120,
+  "auditLog": ".claude/logs/hooks.jsonl"
+}

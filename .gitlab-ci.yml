@@ -1,0 +1,115 @@
+# GitLab CI/CD version of the pipeline (supplementary to .github/workflows/tests.yml).
+# InvoiceLab is built from source in two jobs, then started next to the tests with a PostgreSQL service.
+stages:
+  - check
+  - build
+  - test
+  - report
+
+variables:
+  CI: 'true'
+  npm_config_cache: '$CI_PROJECT_DIR/.npm'
+  # Set INVOICELAB_PASSWORD in Settings > CI/CD > Variables (masked). Never write it here.
+
+.node:
+  image: node:22
+  cache:
+    key:
+      files: [package-lock.json]
+    paths: [.npm/]
+  before_script:
+    - npm ci
+
+static-checks:
+  extends: .node
+  stage: check
+  script:
+    - npm run lint
+    - npm run typecheck
+    - npm run format:check
+
+build-api:
+  stage: build
+  image: maven:3.9-eclipse-temurin-21
+  script:
+    - mvn -q -B -f app/backend/pom.xml -DskipTests package
+  artifacts:
+    paths: [app/backend/target/invoicelab-api.jar]
+    expire_in: 1 day
+
+build-web:
+  stage: build
+  image: node:22
+  script:
+    - cd app/frontend && npm ci && npx ng build
+  artifacts:
+    paths: [app/frontend/dist/frontend/browser/]
+    expire_in: 1 day
+
+.playwright:
+  stage: test
+  # The Playwright image carries the browsers and their system libraries: same version as @playwright/test.
+  image: mcr.microsoft.com/playwright:v1.66.1-noble
+  services:
+    - name: postgres:17-alpine
+      alias: db
+  variables:
+    POSTGRES_DB: invoicelab
+    POSTGRES_USER: invoicelab
+    POSTGRES_PASSWORD: invoicelab
+    DB_URL: jdbc:postgresql://db:5432/invoicelab
+    BASE_URL: http://localhost:4200
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq openjdk-21-jre-headless > /dev/null
+    - npm ci
+    - java -jar app/backend/target/invoicelab-api.jar > api.log 2>&1 &
+    # A tiny static server with an /api proxy stands in for nginx.
+    - node ci/serve.mjs app/frontend/dist/frontend/browser 4200 http://localhost:8080 > web.log 2>&1 &
+    - npx --yes wait-on --timeout 120000 http://localhost:8080/actuator/health http://localhost:4200
+  artifacts:
+    when: always
+    paths: [test-results/, blob-report/, api.log]
+    reports:
+      junit: test-results/junit*.xml
+    expire_in: 2 weeks
+
+smoke:
+  extends: .playwright
+  script:
+    - PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/junit-api.xml PLAYWRIGHT_BLOB_OUTPUT_NAME=api.zip npx playwright test --project=api
+    - PLAYWRIGHT_JUNIT_OUTPUT_FILE=test-results/junit-smoke.xml PLAYWRIGHT_BLOB_OUTPUT_NAME=smoke.zip npx playwright test --project=chromium --grep @smoke
+
+regression:
+  extends: .playwright
+  needs: [smoke, build-api, build-web]
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_PIPELINE_SOURCE == "web"
+  parallel:
+    matrix:
+      - PROJECT: [chromium, firefox, webkit]
+  variables:
+    PLAYWRIGHT_BLOB_OUTPUT_NAME: '$PROJECT.zip'
+    PLAYWRIGHT_JUNIT_OUTPUT_FILE: 'test-results/junit-$PROJECT.xml'
+  script:
+    - npx playwright test --project=$PROJECT
+
+html-report:
+  extends: .node
+  stage: report
+  needs:
+    - job: regression
+      artifacts: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "schedule"
+      when: always
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+      when: always
+    - if: $CI_PIPELINE_SOURCE == "web"
+      when: always
+  script:
+    - npx playwright merge-reports --reporter html ./blob-report
+  artifacts:
+    paths: [playwright-report/]
+    expire_in: 30 days

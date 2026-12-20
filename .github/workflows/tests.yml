@@ -1,0 +1,146 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Nightly regression at 03:00 UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  # Stored in Settings > Secrets and variables > Actions. Never written in this file.
+  INVOICELAB_PASSWORD: ${{ secrets.INVOICELAB_PASSWORD }}
+
+jobs:
+  static-checks:
+    name: Lint, types and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+
+  smoke:
+    name: Smoke and API tests
+    needs: static-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Start InvoiceLab
+        run: docker compose -f app/docker-compose.yml up -d --build --wait
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: API tests
+        run: npx playwright test --project=api
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: api.zip
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-api.xml
+      - name: Smoke tests in Chromium
+        run: npx playwright test --project=chromium --grep @smoke
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: smoke.zip
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-smoke.xml
+      - name: Application logs
+        if: ${{ failure() }}
+        run: docker compose -f app/docker-compose.yml logs --no-color --tail=200
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: smoke-results
+          path: |
+            test-results/
+            blob-report/
+          retention-days: 14
+
+  regression:
+    name: Regression (${{ matrix.project }})
+    # Pull requests get the fast smoke job. The full matrix runs on main, nightly and on demand.
+    if: ${{ github.event_name != 'pull_request' }}
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Start InvoiceLab
+        run: docker compose -f app/docker-compose.yml up -d --build --wait
+      - name: Install ${{ matrix.project }}
+        run: npx playwright install --with-deps ${{ matrix.project }}
+      - name: Run ${{ matrix.project }} tests
+        run: npx playwright test --project=${{ matrix.project }}
+        env:
+          PLAYWRIGHT_BLOB_OUTPUT_NAME: ${{ matrix.project }}.zip
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: test-results/junit-${{ matrix.project }}.xml
+      - name: Application logs
+        if: ${{ failure() }}
+        run: docker compose -f app/docker-compose.yml logs --no-color --tail=200
+      - uses: actions/upload-artifact@v5
+        if: ${{ !cancelled() }}
+        with:
+          name: results-${{ matrix.project }}
+          path: |
+            test-results/
+            blob-report/
+          retention-days: 14
+
+  report:
+    name: Merged HTML report
+    if: ${{ !cancelled() && github.event_name != 'pull_request' }}
+    needs: regression
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v6
+        with:
+          path: all-results
+          pattern: results-*
+      - name: Collect the blob reports
+        run: |
+          mkdir -p all-blob-reports
+          find all-results -name '*.zip' -path '*blob-report*' -exec cp {} all-blob-reports/ \;
+      - name: Merge into one HTML report
+        run: npx playwright merge-reports --reporter html ./all-blob-reports
+      - uses: actions/upload-artifact@v5
+        with:
+          name: html-report
+          path: playwright-report/
+          retention-days: 30
