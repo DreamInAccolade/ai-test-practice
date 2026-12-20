@@ -26,11 +26,13 @@ document must be updated first. A test never takes its expected result from the 
 ## Invoices
 
 - **INV-1** A new invoice is a **draft**. It gets a number like `INV-2026-0001`, counting up per company
-  and per year.
+  and per year of the issue date.
 - **INV-2** An invoice needs a customer, an issue date, a due date that is not before the issue date, and at
   least one line.
-- **INV-3** A line has a product and a quantity. The quantity is a whole number, at least 1. The line takes
-  the price and the tax rate of the product at that moment and keeps them when the product changes later.
+- **INV-3** A line has a quantity, and either a product or its own description, unit price and tax rate.
+  The form always asks for a product: a line without product exists only in the API. The quantity is at least 1. A line with a product takes the price and the tax rate of the product at that moment and
+  keeps them when the product changes later, as long as the invoice is not saved again. Saving a draft again
+  takes the current price and tax rate of each product.
 - **INV-4** Totals. Line net = unit price x quantity. Line tax = line net x tax rate, rounded half up to the
   cent, **per line**. Subtotal = sum of the line nets. Tax = sum of the line taxes. Total = subtotal + tax.
   Example: 1 x Printed guide at 24.50 with 5.5% tax gives 1.3475, so the tax is 1.35.
@@ -45,4 +47,4 @@ document must be updated first. A test never takes its expected result from the 
 ## Dashboard
 
 - **DASH-1** The dashboard shows the paid revenue, the outstanding amount, the number of overdue invoices and
-  the number of customers of the company, and the most recent invoices.
+  the numbers of customers and invoices of the company, and the most recent invoices.

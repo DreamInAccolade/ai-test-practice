@@ -34,12 +34,12 @@ test(
 test('the form refuses an invoice without customer or product', async ({ invoiceForm, page }) => {
   await invoiceForm.gotoNew();
   // Wait for the customers and products before submitting, so the form is ready.
-  await expect(invoiceForm.customer.getByRole('option')).not.toHaveCount(1);
+  await expect(invoiceForm.customerOptions).not.toHaveCount(1);
 
   await invoiceForm.save.click();
 
-  await expect(page.getByText('Customer is required')).toBeVisible();
-  await expect(page.getByText('Product is required')).toBeVisible();
+  await expect(invoiceForm.customerRequired).toBeVisible();
+  await expect(invoiceForm.productRequired).toBeVisible();
   await expect(page).toHaveURL(/\/invoices\/new$/);
 });
 

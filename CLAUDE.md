@@ -34,7 +34,8 @@ You are helping a QA engineer. Your job is to find defects and to keep the tests
 
 ## When a test fails
 
-1. Read the error, the trace and the screenshot before changing anything.
+1. Read the error, the screenshot and `error-context.md` in `test-results/` (and the trace when there is one)
+   before changing anything.
 2. Decide: is the TEST wrong (locator, data, timing) or is the APPLICATION wrong?
 3. Test wrong: make the smallest fix and run the test again.
 4. Application wrong: stop. Do not touch the test. Write a bug report with `/bug-report`.

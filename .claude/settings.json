@@ -1,5 +1,6 @@
 {
   "permissions": {
+    "defaultMode": "default",
     "allow": [
       "Bash(npx playwright test *)",
       "Bash(npx playwright show-report *)",
@@ -18,17 +19,17 @@
       "Bash(git log *)"
     ],
     "deny": [
-      "Read(./.env)",
-      "Read(./playwright/.auth/**)",
-      "Edit(./app/**)",
-      "Edit(./.claude/hooks/**)",
-      "Edit(./.claude/settings.json)",
+      "Read(/.env)",
+      "Read(/playwright/.auth/**)",
+      "Edit(/app/**)",
+      "Edit(/.claude/hooks/**)",
+      "Edit(/.claude/settings.json)",
       "Bash(git push *)",
       "Bash(*--update-snapshots*)",
       "Bash(npx playwright test * -u)",
       "Bash(npx playwright test * -u *)",
       "Bash(npm run contract:approve*)",
-      "Edit(./contract/**)"
+      "Edit(/contract/**)"
     ]
   },
   "hooks": {

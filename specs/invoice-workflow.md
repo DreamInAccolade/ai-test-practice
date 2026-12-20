@@ -1,6 +1,6 @@
 # Test plan: create an invoice
 
-Source: `docs/requirements.md`, rules INV-1, INV-2, INV-4 and INV-9. Reviewed by a human before any test was written.
+Source: `docs/requirements.md`, rules INV-1 to INV-4 and INV-9. Reviewed by a human before any test was written.
 
 ## Already covered at API level (do not repeat in the browser)
 
@@ -24,7 +24,7 @@ Printed guide (24.50, 5.5%).
 Why these numbers: 360.00 + 24.50 = 384.50. Tax 72.00 + 1.35 (1.3475 rounded half up) = 73.35.
 The second line is the one that makes a rounding defect visible.
 
-### 2. The form refuses an invoice without customer or product (INV-2)
+### 2. The form refuses an invoice without customer or product (INV-2, INV-3)
 
 1. Open the new invoice form and save at once.
 2. Expect "Customer is required" and "Product is required", and to stay on the form.

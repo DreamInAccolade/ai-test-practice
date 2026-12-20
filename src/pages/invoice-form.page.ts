@@ -2,27 +2,25 @@ import { Locator, Page } from '@playwright/test';
 
 export class InvoiceFormPage {
   readonly customer: Locator;
-  readonly issueDate: Locator;
-  readonly dueDate: Locator;
-  readonly notes: Locator;
+  readonly customerOptions: Locator;
+  readonly customerRequired: Locator;
+  readonly productRequired: Locator;
   readonly addLine: Locator;
   readonly save: Locator;
   readonly subtotal: Locator;
   readonly tax: Locator;
   readonly total: Locator;
-  readonly error: Locator;
 
   constructor(private readonly page: Page) {
     this.customer = page.getByLabel('Customer');
-    this.issueDate = page.getByLabel('Issue date');
-    this.dueDate = page.getByLabel('Due date');
-    this.notes = page.getByLabel('Notes');
+    this.customerOptions = this.customer.getByRole('option');
+    this.customerRequired = page.getByText('Customer is required');
+    this.productRequired = page.getByText('Product is required');
     this.addLine = page.getByRole('button', { name: 'Add line' });
     this.save = page.getByRole('button', { name: 'Save invoice' });
     this.subtotal = page.getByTestId('form-subtotal');
     this.tax = page.getByTestId('form-tax');
     this.total = page.getByTestId('form-total');
-    this.error = page.getByRole('alert');
   }
 
   async gotoNew(): Promise<void> {
