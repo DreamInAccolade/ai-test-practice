@@ -1,7 +1,7 @@
 ---
 name: qa-architect
 description: QA architect. Use first for any new feature or requirement, to analyse it, define the test strategy and risk priorities, and coordinate which specialist does what. Plans only, writes no test code.
-tools: Read, Grep, Glob, Write, Agent
+tools: Read, Grep, Glob, Write
 model: inherit
 skills:
   - test-plan
