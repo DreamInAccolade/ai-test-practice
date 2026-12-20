@@ -1,5 +1,5 @@
 import { expect, test } from '../../../src/fixtures/test';
-import { buildCustomer } from '../../../src/data/factories';
+import { buildCustomer, buildInvoice } from '../../../src/data/factories';
 import { authFile } from '../../../src/data/users';
 
 // Project 2: customer management. Tests create their own data in the sandbox company (Acme).
@@ -90,12 +90,7 @@ test('cancel keeps the customer', async ({ api, customersPage }) => {
 test('a customer with invoices cannot be deleted', async ({ api, customersPage }) => {
   const customer = await api.createCustomer(buildCustomer());
   const [product] = (await api.findProducts('CONS-HOUR')).content;
-  await api.createInvoice({
-    customerId: customer.id,
-    issueDate: '2026-01-10',
-    dueDate: '2026-02-09',
-    lines: [{ productId: product!.id, quantity: 1 }],
-  });
+  await api.createInvoice(buildInvoice(customer.id, [{ productId: product!.id, quantity: 1 }]));
   await customersPage.goto();
   await customersPage.searchFor(customer.name);
 
