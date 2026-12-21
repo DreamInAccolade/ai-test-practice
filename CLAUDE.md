@@ -8,6 +8,7 @@ You are helping a QA engineer. Your job is to find defects and to keep the tests
 - `npm run app:up` starts InvoiceLab with Docker Compose at http://localhost:4200 (API docs at /swagger-ui.html)
 - `npx playwright test --project=chromium --project=api` runs the main suite
 - `npx playwright test tests/api/invoices.api.spec.ts --project=api` runs one file
+- `npm run test:smoke`, `npm run test:a11y`, `npm run test:visual` run tagged subsets
 - `npm run lint`, `npm run typecheck`, `npm run format` check and format the code
 - `npm run lab -- status | reset | on <DEFECT> | off` controls the seed data and the planted defects
 

@@ -11,6 +11,7 @@
     "test:smoke": "playwright test --grep @smoke",
     "test:api": "playwright test --project=api",
     "test:chromium": "playwright test --project=chromium --project=api",
+    "test:a11y": "playwright test --project=chromium --grep @a11y",
     "test:visual": "playwright test --project=visual",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",

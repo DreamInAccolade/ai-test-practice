@@ -8,6 +8,7 @@
       "Bash(npm run test:smoke)",
       "Bash(npm run test:api)",
       "Bash(npm run test:chromium)",
+      "Bash(npm run test:a11y)",
       "Bash(npm run test:visual)",
       "Bash(npm run lint)",
       "Bash(npm run typecheck)",
