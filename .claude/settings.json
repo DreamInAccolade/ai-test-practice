@@ -14,9 +14,17 @@
       "Bash(git status *)",
       "Bash(git diff *)",
       "Bash(git log *)",
-      "mcp__playwright__*"
+      "mcp__playwright__*",
+      "mcp__playwright-test__*"
     ],
-    "ask": ["mcp__playwright__browser_evaluate", "mcp__playwright__browser_file_upload"],
+    "ask": [
+      "mcp__playwright-test__planner_save_plan",
+      "mcp__playwright-test__generator_write_test",
+      "mcp__playwright__browser_evaluate",
+      "mcp__playwright-test__browser_evaluate",
+      "mcp__playwright__browser_file_upload",
+      "mcp__playwright-test__browser_file_upload"
+    ],
     "deny": [
       "Read(/.env)",
       "Read(/playwright/.auth/**)",
@@ -25,7 +33,8 @@
       "Edit(/.claude/settings.json)",
       "Bash(git push *)",
       "Bash(npm run contract:approve*)",
-      "mcp__playwright__browser_run_code_unsafe"
+      "mcp__playwright__browser_run_code_unsafe",
+      "mcp__playwright-test__browser_run_code_unsafe"
     ]
   }
 }

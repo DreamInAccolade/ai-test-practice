@@ -42,6 +42,7 @@ You are helping a QA engineer. Your job is to find defects and to keep the tests
 
 IMPORTANT: never make a failing test pass by removing or loosening an assertion, by adding
 `test.skip`, `test.fixme` or `test.fail`, by raising timeouts or by adding retries.
+This also applies to the Playwright healer agent: its stock instructions allow `test.fixme()`, this project does not.
 A failing test that shows a real defect is a success of the suite.
 
 ## Workflow
