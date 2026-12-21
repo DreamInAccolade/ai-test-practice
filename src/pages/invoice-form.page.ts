@@ -10,13 +10,6 @@ export class InvoiceFormPage {
   readonly subtotal: Locator;
   readonly tax: Locator;
   readonly total: Locator;
-  readonly firstLineProduct: Locator;
-  readonly firstLineQuantity: Locator;
-  readonly firstLineTotal: Locator;
-  readonly firstLineRemove: Locator;
-  readonly secondLineProduct: Locator;
-  readonly secondLineQuantity: Locator;
-  readonly secondLineRemove: Locator;
 
   constructor(private readonly page: Page) {
     this.customer = page.getByLabel('Customer');
@@ -28,20 +21,26 @@ export class InvoiceFormPage {
     this.subtotal = page.getByTestId('form-subtotal');
     this.tax = page.getByTestId('form-tax');
     this.total = page.getByTestId('form-total');
-
-    const firstLine = page.getByRole('group', { name: 'Line 1', exact: true });
-    this.firstLineProduct = firstLine.getByLabel('Product');
-    this.firstLineQuantity = firstLine.getByLabel('Quantity');
-    this.firstLineTotal = firstLine.getByTestId('line-total');
-    this.firstLineRemove = firstLine.getByRole('button', { name: 'Remove line 1' });
-
-    const secondLine = page.getByRole('group', { name: 'Line 2', exact: true });
-    this.secondLineProduct = secondLine.getByLabel('Product');
-    this.secondLineQuantity = secondLine.getByLabel('Quantity');
-    this.secondLineRemove = secondLine.getByRole('button', { name: 'Remove line 2' });
   }
 
   async gotoNew(): Promise<void> {
     await this.page.goto('/invoices/new');
+  }
+
+  /** One invoice line. Lines are numbered from 1, as the user sees them. */
+  line(number: number): { product: Locator; quantity: Locator; total: Locator; remove: Locator } {
+    const group = this.page.getByRole('group', { name: `Line ${number}`, exact: true });
+    return {
+      product: group.getByLabel('Product'),
+      quantity: group.getByLabel('Quantity'),
+      total: group.getByTestId('line-total'),
+      remove: group.getByRole('button', { name: `Remove line ${number}` }),
+    };
+  }
+
+  async fillLine(number: number, product: string, quantity: number): Promise<void> {
+    const line = this.line(number);
+    await line.product.selectOption({ label: product });
+    await line.quantity.fill(String(quantity));
   }
 }
