@@ -30,3 +30,56 @@ export function buildCustomer(overrides: Partial<CustomerData> = {}): CustomerDa
     ...overrides,
   };
 }
+
+export type ProductData = {
+  sku: string;
+  name: string;
+  unitPrice: number;
+  taxRate: number;
+  active?: boolean;
+};
+
+export function buildProduct(overrides: Partial<ProductData> = {}): ProductData {
+  const id = unique().toUpperCase();
+  return {
+    sku: `QA-${id}`,
+    name: `QA Product ${id}`,
+    unitPrice: 100,
+    taxRate: 20,
+    active: true,
+    ...overrides,
+  };
+}
+
+export type InvoiceLineData = {
+  productId: number | null;
+  quantity: number;
+  description?: string;
+  unitPrice?: number;
+  taxRate?: number;
+};
+
+export type InvoiceData = {
+  customerId: number;
+  issueDate: string;
+  dueDate: string;
+  notes?: string;
+  lines: InvoiceLineData[];
+};
+
+/** A date as YYYY-MM-DD, a number of days from today. */
+export function isoDate(offsetDays = 0): string {
+  const date = new Date();
+  date.setDate(date.getDate() + offsetDays);
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
+}
+
+export function buildInvoice(
+  customerId: number,
+  lines: InvoiceLineData[],
+  overrides: Partial<InvoiceData> = {},
+): InvoiceData {
+  return { customerId, issueDate: isoDate(0), dueDate: isoDate(30), lines, ...overrides };
+}
