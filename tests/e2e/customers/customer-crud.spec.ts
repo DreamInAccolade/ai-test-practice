@@ -1,5 +1,5 @@
 import { expect, test } from '../../../src/fixtures/test';
-import { buildCustomer } from '../../../src/data/factories';
+import { buildCustomer, buildInvoice } from '../../../src/data/factories';
 import { authFile } from '../../../src/data/users';
 
 // Project 2: customer management. Tests create their own data in the sandbox company (Acme).
@@ -84,6 +84,19 @@ test('cancel keeps the customer', async ({ api, customersPage }) => {
   await customersPage.confirmDialog.getByRole('button', { name: 'Cancel' }).click();
 
   await expect(customersPage.confirmDialog).toBeHidden();
+  await expect(customersPage.row(customer.name)).toBeVisible();
+});
+
+test('a customer with invoices cannot be deleted', async ({ api, customersPage }) => {
+  const customer = await api.createCustomer(buildCustomer());
+  const [product] = (await api.findProducts('CONS-HOUR')).content;
+  await api.createInvoice(buildInvoice(customer.id, [{ productId: product!.id, quantity: 1 }]));
+  await customersPage.goto();
+  await customersPage.searchFor(customer.name);
+
+  await customersPage.delete(customer.name);
+
+  await expect(customersPage.error).toHaveText('This customer has invoices and cannot be deleted.');
   await expect(customersPage.row(customer.name)).toBeVisible();
 });
 

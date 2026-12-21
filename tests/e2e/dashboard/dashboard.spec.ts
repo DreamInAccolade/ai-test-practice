@@ -11,3 +11,17 @@ test('the dashboard shows the key figures of the company', { tag: '@smoke' }, as
   await expect(dashboardPage.stat('paid-revenue')).toHaveText(/^€[\d,]+\.\d{2}$/);
   await expect(dashboardPage.recentInvoices.getByRole('link')).toHaveCount(5);
 });
+
+test('the figures on screen match the API', async ({ dashboardPage, apiAs }) => {
+  const api = await apiAs('stable');
+  const expected = (await (await api.get('/api/dashboard')).json()) as {
+    paidRevenue: number;
+    overdue: number;
+  };
+  const euro = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' });
+
+  await dashboardPage.goto();
+
+  await expect(dashboardPage.stat('paid-revenue')).toHaveText(euro.format(expected.paidRevenue));
+  await expect(dashboardPage.stat('overdue')).toHaveText(String(expected.overdue));
+});

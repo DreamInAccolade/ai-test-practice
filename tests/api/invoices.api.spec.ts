@@ -1,5 +1,5 @@
 import { ApiClient, Customer, Invoice, Product, expectProblem } from '../../src/api/api-client';
-import { buildCustomer, buildInvoice, isoDate } from '../../src/data/factories';
+import { buildCustomer, buildInvoice, buildProduct, isoDate } from '../../src/data/factories';
 import { expect, test } from '../../src/fixtures/test';
 
 let customer: Customer;
@@ -13,6 +13,69 @@ async function productsBySku(api: ApiClient): Promise<Record<string, Product>> {
 test.beforeEach(async ({ api }) => {
   customer = await api.createCustomer(buildCustomer());
   products = await productsBySku(api);
+});
+
+test.describe('totals', () => {
+  test('the server computes net, tax and total per line', { tag: '@smoke' }, async ({ api }) => {
+    const response = await api.post(
+      '/api/invoices',
+      buildInvoice(customer.id, [
+        { productId: products['CONS-HOUR']!.id, quantity: 3 }, // 3 x 120.00 at 20%
+        { productId: products['EBOOK-QA']!.id, quantity: 2 }, // 2 x 14.99 at 5.5%
+      ]),
+    );
+
+    expect(response.status()).toBe(201);
+    const invoice = (await response.json()) as Invoice;
+    expect(invoice.status).toBe('DRAFT');
+    expect(invoice.number).toMatch(/^INV-\d{4}-\d{4}$/);
+    expect(invoice.lines.map((l) => [l.lineNet, l.lineTax])).toEqual([
+      [360, 72],
+      [29.98, 1.65], // 1.6489 rounds to 1.65
+    ]);
+    expect(invoice).toMatchObject({ subtotal: 389.98, taxTotal: 73.65, total: 463.63 });
+  });
+
+  // Rounding is where money bugs hide. Each row is a boundary: the tax ends in exactly half a cent or just beside it.
+  const roundingCases = [
+    { sku: 'BOOK-GUIDE', quantity: 1, net: 24.5, tax: 1.35 }, // 1.3475 -> half up
+    { sku: 'HOST-BASIC', quantity: 1, net: 19.99, tax: 4.0 }, // 3.998
+    { sku: 'DOMAIN-YR', quantity: 3, net: 37.47, tax: 7.49 }, // 7.494 -> down
+    { sku: 'TRAIN-SEAT', quantity: 4, net: 1399.96, tax: 279.99 }, // 279.992
+  ];
+
+  for (const { sku, quantity, net, tax } of roundingCases) {
+    test(`tax of ${quantity} x ${sku} is rounded half up to ${tax}`, async ({ api }) => {
+      const invoice = await api.createInvoice(
+        buildInvoice(customer.id, [{ productId: products[sku]!.id, quantity }]),
+      );
+
+      expect(invoice.subtotal).toBe(net);
+      expect(invoice.taxTotal).toBe(tax);
+      expect(invoice.total).toBeCloseTo(net + tax, 2);
+    });
+  }
+
+  test('a line without product uses its own description, price and tax rate', async ({ api }) => {
+    const invoice = await api.createInvoice(
+      buildInvoice(customer.id, [
+        { productId: null, quantity: 2, description: 'Travel costs', unitPrice: 80.25, taxRate: 10 },
+      ]),
+    );
+
+    expect(invoice.lines[0]).toMatchObject({ description: 'Travel costs', lineNet: 160.5, lineTax: 16.05 });
+  });
+
+  test('an invoice keeps its price when the product price changes later', async ({ api }) => {
+    const product = await api.createProduct(buildProduct({ unitPrice: 50 }));
+    const invoice = await api.createInvoice(
+      buildInvoice(customer.id, [{ productId: product.id, quantity: 1 }]),
+    );
+
+    await api.put(`/api/products/${product.id}`, { ...product, unitPrice: 75 });
+
+    expect((await api.getInvoice(invoice.id)).total).toBe(60);
+  });
 });
 
 test.describe('validation errors', () => {

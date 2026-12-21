@@ -18,6 +18,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "lab": "node scripts/lab.mjs",
+    "contract:approve": "node scripts/approve-contract.mjs",
     "app:up": "docker compose -f app/docker-compose.yml up -d --build",
     "app:down": "docker compose -f app/docker-compose.yml down"
   },
