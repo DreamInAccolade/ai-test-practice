@@ -1,0 +1,64 @@
+name: Tests
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    # Nightly regression at 03:00 UTC
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+# A new push to the same branch cancels the run that is still going.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CI: true
+  # Stored in Settings > Secrets and variables > Actions. Never written in this file.
+  INVOICELAB_PASSWORD: ${{ secrets.INVOICELAB_PASSWORD }}
+
+jobs:
+  static-checks:
+    name: Lint, types and format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run format:check
+
+  smoke:
+    name: Smoke and API tests
+    needs: static-checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Start InvoiceLab
+        run: docker compose -f app/docker-compose.yml up -d --build --wait
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: API tests
+        run: npx playwright test --project=api
+      - name: Smoke tests in Chromium
+        run: npx playwright test --project=chromium --grep @smoke
+      - name: Application logs
+        if: ${{ failure() }}
+        run: docker compose -f app/docker-compose.yml logs --no-color --tail=200
