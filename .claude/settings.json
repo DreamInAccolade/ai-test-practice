@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "defaultMode": "default",
+    "allow": [
+      "Bash(npx playwright test *)",
+      "Bash(npm run test)",
+      "Bash(npm run test:smoke)",
+      "Bash(npm run test:api)",
+      "Bash(npm run test:chromium)",
+      "Bash(npm run lint)",
+      "Bash(npm run typecheck)",
+      "Bash(npm run format:check)",
+      "Bash(npm run lab -- status)",
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)"
+    ],
+    "deny": [
+      "Read(/.env)",
+      "Read(/playwright/.auth/**)",
+      "Edit(/app/**)",
+      "Edit(/contract/**)",
+      "Edit(/.claude/settings.json)",
+      "Bash(git push *)",
+      "Bash(npm run contract:approve*)"
+    ]
+  }
+}
