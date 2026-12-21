@@ -30,6 +30,10 @@ export class InvoicesPage {
     return this.rows.filter({ has: this.page.getByRole('link', { name: number, exact: true }) });
   }
 
+  overdueBadge(number: string): Locator {
+    return this.row(number).getByText('Overdue', { exact: true });
+  }
+
   async filterByStatus(label: 'All' | 'Draft' | 'Sent' | 'Paid' | 'Cancelled'): Promise<void> {
     const answered = this.page.waitForResponse((r) => r.url().includes('/api/invoices') && r.ok());
     await this.status.selectOption({ label });

@@ -3,6 +3,7 @@ import { Locator, Page } from '@playwright/test';
 export class InvoiceDetailPage {
   readonly heading: Locator;
   readonly status: Locator;
+  readonly overdueBadge: Locator;
   readonly customer: Locator;
   readonly subtotal: Locator;
   readonly tax: Locator;
@@ -14,6 +15,7 @@ export class InvoiceDetailPage {
   constructor(private readonly page: Page) {
     this.heading = page.getByRole('heading', { level: 1 });
     this.status = page.getByTestId('invoice-status');
+    this.overdueBadge = page.getByRole('main').getByText('Overdue', { exact: true });
     this.customer = page.getByTestId('invoice-customer');
     this.subtotal = page.getByTestId('invoice-subtotal');
     this.tax = page.getByTestId('invoice-tax');
