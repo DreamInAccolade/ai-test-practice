@@ -27,6 +27,8 @@ subagents, an independent review, a pipeline, and a decision at the end that is 
   companies. Exact counts only on the stable company (12 products), which no test changes.
 - A failing test is never weakened. An application defect becomes a bug report.
 - You read every diff. You commit and push, not the agent.
+- `main` is protected (lecture 8.4): the bug reports, the quality report and `PORTFOLIO.md` reach it through a
+  pull request too.
 - Downloaded pipeline results go to `artifacts/` (ignored by Git): traces can hold session tokens.
 
 ## The bug hunt (lecture 10.3)
@@ -41,8 +43,8 @@ Then `npm run lab -- off`. Two defects give no red test in the api and chromium 
 
 ## Reference solution
 
-The branch `portfolio-solution` holds one possible solution: 20 API tests and 5 browser tests, 135 tests
-passing in the api and chromium projects. Look at it after you finished, not before. Yours may be different
+The branch `portfolio-solution` holds one possible solution: 22 API tests and 5 browser tests (3 of them
+tagged `@smoke`, so they run in the pull request gate), 137 tests passing in the api and chromium projects. Look at it after you finished, not before. Yours may be different
 and still be right: compare the risks you covered, not the code.
 
 ## Optional, for a stronger portfolio
