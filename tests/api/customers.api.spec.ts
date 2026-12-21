@@ -47,6 +47,87 @@ test.describe('create and read', () => {
   });
 });
 
+test.describe('validation errors', () => {
+  const invalidBodies = [
+    { title: 'missing name', change: { name: '' }, field: 'name', message: 'Name is required' },
+    { title: 'malformed email', change: { email: 'nope' }, field: 'email', message: 'Enter a valid email' },
+    {
+      title: 'name of 121 characters',
+      change: { name: 'x'.repeat(121) },
+      field: 'name',
+      message: 'Name is at most 120 characters',
+    },
+    {
+      title: 'malformed VAT number',
+      change: { vatNumber: 'fr-1' },
+      field: 'vatNumber',
+      message: 'VAT number looks like FR12345678901',
+    },
+  ];
+
+  // One data-driven test per rule: each failure names the rule that broke.
+  for (const { title, change, field, message } of invalidBodies) {
+    test(`POST with ${title} answers 400`, async ({ api }) => {
+      const response = await api.post('/api/customers', buildCustomer(change));
+
+      const problem = await expectProblem(response, 400);
+      expect(problem.errors).toEqual({ [field]: message });
+    });
+  }
+
+  test('a name of exactly 120 characters is accepted (boundary)', async ({ api }) => {
+    const name = `QA ${'x'.repeat(117)}`;
+
+    const response = await api.post('/api/customers', buildCustomer({ name }));
+
+    expect(response.status()).toBe(201);
+  });
+
+  test('a duplicate email answers 400 on create and on update', async ({ api }) => {
+    const first = await api.createCustomer(buildCustomer());
+    const second = await api.createCustomer(buildCustomer());
+
+    const onCreate = await api.post('/api/customers', buildCustomer({ email: first.email }));
+    const onUpdate = await api.put(`/api/customers/${second.id}`, { ...second, email: first.email });
+
+    expect((await expectProblem(onCreate, 400)).errors).toEqual({
+      email: 'A customer with this email already exists',
+    });
+    expect((await expectProblem(onUpdate, 400)).errors).toEqual({
+      email: 'A customer with this email already exists',
+    });
+  });
+
+  test('a field with the wrong JSON type answers 400', async ({ api }) => {
+    const response = await api.post('/api/customers', { ...buildCustomer(), name: { first: 'QA' } });
+
+    await expectProblem(response, 400);
+  });
+});
+
+test.describe('update and delete', () => {
+  test('PUT replaces the customer', async ({ api }) => {
+    const customer = await api.createCustomer(buildCustomer({ city: 'Lyon' }));
+
+    const response = await api.put(`/api/customers/${customer.id}`, { ...customer, city: 'Nice', phone: '' });
+
+    expect(response.status()).toBe(200);
+    expect(await response.json()).toMatchObject({ id: customer.id, city: 'Nice', phone: null });
+  });
+
+  test('DELETE removes the customer: 204, then 404', async ({ api }) => {
+    const customer = await api.createCustomer(buildCustomer());
+
+    const path = `/api/customers/${customer.id}`;
+
+    const deleted = await api.delete(path);
+
+    expect(deleted.status()).toBe(204);
+    expect((await api.get(path)).status()).toBe(404);
+    expect((await api.delete(path)).status()).toBe(404);
+  });
+});
+
 test.describe('search and pages (stable company)', () => {
   test('pages do not overlap and cover every customer', async ({ apiAs }) => {
     const api = await apiAs('stable');
