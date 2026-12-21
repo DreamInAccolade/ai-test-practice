@@ -13,7 +13,9 @@ export default defineConfig({
   retries: isCI ? 2 : 0,
   // One worker in CI, as the Playwright docs advise: stable and reproducible. Speed comes from sharding jobs.
   workers: isCI ? 1 : undefined,
-  reporter: isCI ? [['list'], ['github']] : [['list'], ['html', { open: 'never' }]],
+  reporter: isCI
+    ? [['list'], ['blob'], ['junit', { outputFile: 'test-results/junit.xml' }], ['github']]
+    : [['list'], ['html', { open: 'never' }]],
   timeout: 30_000,
   expect: { timeout: 5_000 },
   use: {
