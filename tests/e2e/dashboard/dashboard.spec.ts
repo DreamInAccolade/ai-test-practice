@@ -25,3 +25,14 @@ test('the figures on screen match the API', async ({ dashboardPage, apiAs }) => 
   await expect(dashboardPage.stat('paid-revenue')).toHaveText(euro.format(expected.paidRevenue));
   await expect(dashboardPage.stat('overdue')).toHaveText(String(expected.overdue));
 });
+
+test('a recent invoice opens its detail page', async ({ dashboardPage, invoiceDetail, page }) => {
+  await dashboardPage.goto();
+  const firstLink = dashboardPage.recentInvoices.getByRole('link').first();
+  const number = await firstLink.innerText();
+
+  await firstLink.click();
+
+  await expect(page).toHaveURL(/\/invoices\/\d+$/);
+  await expect(invoiceDetail.heading).toHaveText(`Invoice ${number}`);
+});

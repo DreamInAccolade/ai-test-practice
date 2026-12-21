@@ -4,6 +4,8 @@ import { UserKey } from '../data/users';
 import { CustomerFormPage } from '../pages/customer-form.page';
 import { CustomersPage } from '../pages/customers.page';
 import { DashboardPage } from '../pages/dashboard.page';
+import { InvoiceDetailPage } from '../pages/invoice-detail.page';
+import { InvoiceFormPage } from '../pages/invoice-form.page';
 import { LoginPage } from '../pages/login.page';
 import { NavBar } from '../pages/nav-bar';
 
@@ -13,9 +15,11 @@ interface TestFixtures {
   dashboardPage: DashboardPage;
   customersPage: CustomersPage;
   customerForm: CustomerFormPage;
+  invoiceForm: InvoiceFormPage;
+  invoiceDetail: InvoiceDetailPage;
   /** API client signed in as the Acme admin. Use it to arrange data fast, without the UI. */
   api: ApiClient;
-  /** API client for any demo user. */
+  /** API client for any demo user, for role and tenant tests. */
   apiAs: (user: UserKey) => Promise<ApiClient>;
 }
 
@@ -30,6 +34,8 @@ export const test = base.extend<TestFixtures, WorkerFixtures>({
   dashboardPage: async ({ page }, use) => use(new DashboardPage(page)),
   customersPage: async ({ page }, use) => use(new CustomersPage(page)),
   customerForm: async ({ page }, use) => use(new CustomerFormPage(page)),
+  invoiceForm: async ({ page }, use) => use(new InvoiceFormPage(page)),
+  invoiceDetail: async ({ page }, use) => use(new InvoiceDetailPage(page)),
 
   tokens: [async ({}, use) => use(new Map()), { scope: 'worker' }],
 
