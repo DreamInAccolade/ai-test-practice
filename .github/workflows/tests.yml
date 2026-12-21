@@ -62,3 +62,32 @@ jobs:
       - name: Application logs
         if: ${{ failure() }}
         run: docker compose -f app/docker-compose.yml logs --no-color --tail=200
+
+  regression:
+    name: Regression (${{ matrix.project }})
+    # Pull requests get the fast smoke job. The full matrix runs on main, nightly and on demand.
+    if: ${{ github.event_name != 'pull_request' }}
+    needs: smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, firefox, webkit]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: lts/*
+          cache: npm
+      - run: npm ci
+      - name: Start InvoiceLab
+        run: docker compose -f app/docker-compose.yml up -d --build --wait
+      - name: Install ${{ matrix.project }}
+        # chromium is always needed: the setup project signs in with it
+        run: npx playwright install --with-deps chromium ${{ matrix.project }}
+      - name: Run ${{ matrix.project }} tests
+        run: npx playwright test --project=${{ matrix.project }}
+      - name: Application logs
+        if: ${{ failure() }}
+        run: docker compose -f app/docker-compose.yml logs --no-color --tail=200
