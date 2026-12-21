@@ -1,0 +1,31 @@
+{
+  "name": "invoicelab-tests",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright test framework for InvoiceLab. AI Test Automation course.",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "playwright test",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "lab": "node scripts/lab.mjs",
+    "app:up": "docker compose -f app/docker-compose.yml up -d --build",
+    "app:down": "docker compose -f app/docker-compose.yml down"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "ajv": "^8.20.0",
+    "ajv-formats": "^3.0.1",
+    "dotenv": "^18.0.10",
+    "eslint": "^10.17.0",
+    "eslint-plugin-playwright": "^2.12.3",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.76.0"
+  }
+}

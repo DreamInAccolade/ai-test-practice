@@ -1,0 +1,27 @@
+spring:
+  application:
+    name: invoicelab-api
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/invoicelab}
+    username: ${DB_USER:invoicelab}
+    password: ${DB_PASSWORD:invoicelab}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+server:
+  port: ${PORT:8080}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+invoicelab:
+  # HMAC key for the training app only. Never ship a real secret like this.
+  jwt-secret: ${JWT_SECRET:invoicelab-training-secret-key-change-me-0123456789}
+  jwt-ttl-minutes: ${JWT_TTL_MINUTES:480}
+  # Comma separated defect ids to switch on at start, or "all". Empty = healthy app.
+  defects: ${INVOICELAB_DEFECTS:}

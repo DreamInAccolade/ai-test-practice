@@ -1,0 +1,50 @@
+# InvoiceLab: the training application of the AI Test Automation course.
+# Start:  docker compose up -d --build      Open: http://localhost:4200
+# Stop:   docker compose down               Wipe the data too: docker compose down -v
+name: invoicelab
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: invoicelab
+      POSTGRES_USER: invoicelab
+      POSTGRES_PASSWORD: invoicelab
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U invoicelab -d invoicelab"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  api:
+    build: ./backend
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/invoicelab
+      DB_USER: invoicelab
+      DB_PASSWORD: invoicelab
+      # Planted defects to switch on at start: empty, "all", or ids such as TOTAL_ROUNDING,TENANT_LEAK
+      INVOICELAB_DEFECTS: ${INVOICELAB_DEFECTS:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/localhost/8080 && printf \"GET /actuator/health HTTP/1.0\\r\\n\\r\\n\" >&3 && grep -q UP <&3'"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "4200:80"
+
+volumes:
+  db-data:
