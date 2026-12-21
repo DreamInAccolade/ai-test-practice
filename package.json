@@ -8,8 +8,13 @@
   },
   "scripts": {
     "test": "playwright test",
+    "test:smoke": "playwright test --grep @smoke",
     "test:ui": "playwright test --ui",
     "report": "playwright show-report",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "lab": "node scripts/lab.mjs",
     "app:up": "docker compose -f app/docker-compose.yml up -d --build",
     "app:down": "docker compose -f app/docker-compose.yml down"

@@ -7,7 +7,7 @@ test.describe('login', () => {
     await page.goto('/login');
   });
 
-  test('an admin signs in and lands on the dashboard', async ({ page }) => {
+  test('an admin signs in and lands on the dashboard', { tag: '@smoke' }, async ({ page }) => {
     await page.getByLabel('Email').fill('admin@acme.test');
     await page.getByLabel('Password').fill(PASSWORD);
     await page.getByRole('button', { name: 'Sign in' }).click();
