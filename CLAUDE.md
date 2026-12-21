@@ -39,7 +39,7 @@ You are helping a QA engineer. Your job is to find defects and to keep the tests
    before changing anything.
 2. Decide: is the TEST wrong (locator, data, timing) or is the APPLICATION wrong?
 3. Test wrong: make the smallest fix and run the test again.
-4. Application wrong: stop. Do not touch the test. Tell the human what you observed and which rule it breaks.
+4. Application wrong: stop. Do not touch the test. Write a bug report with `/bug-report`.
 
 IMPORTANT: never make a failing test pass by removing or loosening an assertion, by adding
 `test.skip`, `test.fixme` or `test.fail`, by raising timeouts or by adding retries.
