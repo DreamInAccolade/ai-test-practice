@@ -1,12 +1,11 @@
 import { expect, test } from '../../../src/fixtures/test';
-import { PASSWORD, stableCompany, users } from '../../../src/data/users';
+import { authFile, stableCompany } from '../../../src/data/users';
 
 // Read-only tests on the stable company (Umbrella Retail): its 23 customers never change,
 // so exact counts are safe to assert even while other tests create data in parallel.
-test.beforeEach(async ({ loginPage, customersPage, page }) => {
-  await loginPage.goto();
-  await loginPage.login(users.stable.email, PASSWORD);
-  await expect(page).toHaveURL(/\/dashboard$/);
+test.use({ storageState: authFile('stable') });
+
+test.beforeEach(async ({ customersPage }) => {
   await customersPage.goto();
 });
 

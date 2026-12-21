@@ -1,13 +1,13 @@
 import { expect, test } from '../../../src/fixtures/test';
+import { authFile, stableCompany } from '../../../src/data/users';
 
-test.beforeEach(async ({ page }) => {
-  await page.goto('/login');
-  await page.getByLabel('Email').fill('accountant@umbrella.test');
-  await page.getByLabel('Password').fill('Invoice!Lab1');
-  await page.getByRole('button', { name: 'Sign in' }).click();
-});
+test.use({ storageState: authFile('stable') });
 
-test('the dashboard shows the key figures of the company', async ({ page }) => {
-  // Retries until the figure shows, and continues the moment it does.
-  await expect(page.getByTestId('stat-customers')).toHaveText('23');
+test('the dashboard shows the key figures of the company', { tag: '@smoke' }, async ({ dashboardPage }) => {
+  await dashboardPage.goto();
+
+  await expect(dashboardPage.stat('customers')).toHaveText(String(stableCompany.customers));
+  await expect(dashboardPage.stat('invoices')).toHaveText(String(stableCompany.invoices));
+  await expect(dashboardPage.stat('paid-revenue')).toHaveText(/^€[\d,]+\.\d{2}$/);
+  await expect(dashboardPage.recentInvoices.getByRole('link')).toHaveCount(5);
 });

@@ -1,15 +1,8 @@
 import { expect, test } from '../../../src/fixtures/test';
 import { buildCustomer } from '../../../src/data/factories';
-import { PASSWORD, users } from '../../../src/data/users';
+import { authFile } from '../../../src/data/users';
 
 // Project 2: customer management. Tests create their own data in the sandbox company (Acme).
-
-// For now every test signs in through the form. Lecture 3.5 replaces this with a saved session.
-test.beforeEach(async ({ loginPage, page }) => {
-  await loginPage.goto();
-  await loginPage.login(users.admin.email, PASSWORD);
-  await expect(page).toHaveURL(/\/dashboard$/);
-});
 
 test(
   'create a customer with the form',
@@ -92,4 +85,19 @@ test('cancel keeps the customer', async ({ api, customersPage }) => {
 
   await expect(customersPage.confirmDialog).toBeHidden();
   await expect(customersPage.row(customer.name)).toBeVisible();
+});
+
+test.describe('as an accountant', () => {
+  test.use({ storageState: authFile('accountant') });
+
+  test('there is no delete action', async ({ api, customersPage }) => {
+    const customer = await api.createCustomer(buildCustomer());
+    await customersPage.goto();
+    await customersPage.searchFor(customer.name);
+
+    await expect(
+      customersPage.row(customer.name).getByRole('link', { name: `Edit ${customer.name}` }),
+    ).toBeVisible();
+    await expect(customersPage.deleteButton(customer.name)).toBeHidden();
+  });
 });

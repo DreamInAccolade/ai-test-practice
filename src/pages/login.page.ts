@@ -6,6 +6,7 @@ export class LoginPage {
   readonly password: Locator;
   readonly signIn: Locator;
   readonly error: Locator;
+  readonly notice: Locator;
 
   constructor(private readonly page: Page) {
     this.heading = page.getByRole('heading', { name: 'Sign in to InvoiceLab' });
@@ -13,6 +14,7 @@ export class LoginPage {
     this.password = page.getByLabel('Password');
     this.signIn = page.getByRole('button', { name: 'Sign in' });
     this.error = page.getByRole('alert');
+    this.notice = page.getByRole('status');
   }
 
   async goto(): Promise<void> {
