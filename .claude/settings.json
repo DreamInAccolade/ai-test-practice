@@ -13,8 +13,10 @@
       "Bash(npm run lab -- status)",
       "Bash(git status *)",
       "Bash(git diff *)",
-      "Bash(git log *)"
+      "Bash(git log *)",
+      "mcp__playwright__*"
     ],
+    "ask": ["mcp__playwright__browser_evaluate", "mcp__playwright__browser_file_upload"],
     "deny": [
       "Read(/.env)",
       "Read(/playwright/.auth/**)",
@@ -22,7 +24,8 @@
       "Edit(/contract/**)",
       "Edit(/.claude/settings.json)",
       "Bash(git push *)",
-      "Bash(npm run contract:approve*)"
+      "Bash(npm run contract:approve*)",
+      "mcp__playwright__browser_run_code_unsafe"
     ]
   }
 }
