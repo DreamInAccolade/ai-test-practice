@@ -1,6 +1,6 @@
 # AI Test Automation 2027: Playwright, Claude Code & MCP
 
-> **Checkpoint `section-3-2-end`**: the repository as it is at the end of lecture 3.2. Files that later lectures add are not
+> **Checkpoint `section-3-3-end`**: the repository as it is at the end of lecture 3.3. Files that later lectures add are not
 > here yet, so some folders in the table below may be missing. The complete code is on `main` (tag `final`).
 > Back to the latest version: `git switch main`.
 
