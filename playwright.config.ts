@@ -16,6 +16,11 @@ export default defineConfig({
     // Runs first: reloads the seed data and signs in once per role.
     { name: 'setup', testMatch: /.*\.setup\.ts/ },
     {
+      name: 'api',
+      testDir: './tests/api',
+      dependencies: ['setup'],
+    },
+    {
       name: 'chromium',
       testDir: './tests/e2e',
       use: { ...devices['Desktop Chrome'], storageState: admin },
