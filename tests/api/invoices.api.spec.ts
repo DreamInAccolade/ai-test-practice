@@ -1,9 +1,23 @@
-import { ApiClient, Customer, Invoice, Product, expectProblem } from '../../src/api/api-client';
+import {
+  ApiClient,
+  Customer,
+  Invoice,
+  InvoiceStatus,
+  Problem,
+  Product,
+  expectProblem,
+} from '../../src/api/api-client';
+import { Contract } from '../../src/api/contract';
 import { buildCustomer, buildInvoice, buildProduct, isoDate } from '../../src/data/factories';
 import { expect, test } from '../../src/fixtures/test';
 
 let customer: Customer;
 let products: Record<string, Product>;
+let contract: Contract;
+
+test.beforeAll(async ({ request }) => {
+  contract = await Contract.load(request);
+});
 
 async function productsBySku(api: ApiClient): Promise<Record<string, Product>> {
   const page = await api.findProducts('');
@@ -168,6 +182,68 @@ test.describe('status life cycle', () => {
 
     // The refusals must also leave the invoice untouched.
     expect(await api.getInvoice(invoice.id)).toMatchObject({ status: 'PAID', total: invoice.total });
+  });
+
+  // INV-5: "A draft can be sent or cancelled. A sent invoice can be paid or cancelled."
+  const cancellableStates: { title: string; status: InvoiceStatus; moves: InvoiceStatus[] }[] = [
+    { title: 'a draft invoice', status: 'DRAFT', moves: [] },
+    { title: 'a sent invoice', status: 'SENT', moves: ['SENT'] },
+  ];
+
+  for (const { title, status, moves } of cancellableStates) {
+    test(`${title} can be cancelled`, async ({ api }) => {
+      for (const move of moves) await api.setInvoiceStatus(invoice.id, move);
+      expect((await api.getInvoice(invoice.id)).status, `precondition: ${status}`).toBe(status);
+
+      const response = await api.patch(`/api/invoices/${invoice.id}/status`, { status: 'CANCELLED' });
+
+      expect(response.status()).toBe(200);
+      const cancelled = (await response.json()) as Invoice;
+      expect(cancelled.status).toBe('CANCELLED');
+      contract.expectMatches('InvoiceResponse', cancelled);
+      expect((await api.getInvoice(invoice.id)).status).toBe('CANCELLED');
+    });
+  }
+
+  test('a paid invoice cannot be cancelled', async ({ api }) => {
+    await api.setInvoiceStatus(invoice.id, 'SENT');
+    const paid = await api.setInvoiceStatus(invoice.id, 'PAID');
+
+    const response = await api.patch(`/api/invoices/${invoice.id}/status`, { status: 'CANCELLED' });
+
+    await expectProblem(response, 409);
+    // INV-5: paid is final, so the refusal must leave the invoice as it was.
+    expect(await api.getInvoice(invoice.id)).toMatchObject({
+      status: 'PAID',
+      paidDate: paid.paidDate,
+      total: paid.total,
+    });
+  });
+
+  test('a cancelled invoice is final: no status change, no edit, no delete', async ({ api }) => {
+    await api.setInvoiceStatus(invoice.id, 'SENT');
+    await api.setInvoiceStatus(invoice.id, 'CANCELLED');
+    const baseline = await api.getInvoice(invoice.id);
+    const body = buildInvoice(customer.id, [{ productId: products['CONS-HOUR']!.id, quantity: 99 }]);
+
+    // INV-5: cancelled is final. Soft checks so that every forbidden move is reported, not only the first.
+    for (const target of ['DRAFT', 'SENT', 'PAID'] as const) {
+      const response = await api.patch(`/api/invoices/${invoice.id}/status`, { status: target });
+      expect.soft(response.status(), `CANCELLED to ${target} is refused`).toBe(409);
+      expect
+        .soft(response.headers()['content-type'], `CANCELLED to ${target} answers a problem`)
+        .toContain('application/problem+json');
+      const problem = (await response.json().catch(() => null)) as Problem | null;
+      expect.soft(problem?.status, `problem status of CANCELLED to ${target}`).toBe(409);
+      expect.soft(problem?.detail, `problem detail names ${target}`).toContain(target);
+    }
+
+    // INV-6: only a draft can be edited, only a draft is deleted.
+    await expectProblem(await api.put(`/api/invoices/${invoice.id}`, body), 409);
+    await expectProblem(await api.delete(`/api/invoices/${invoice.id}`), 409);
+
+    // The refusals must also leave the invoice untouched.
+    expect(await api.getInvoice(invoice.id)).toMatchObject({ status: 'CANCELLED', total: baseline.total });
   });
 
   test('a sent invoice past its due date is reported as overdue', async ({ api }) => {
