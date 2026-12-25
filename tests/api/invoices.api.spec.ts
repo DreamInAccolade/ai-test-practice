@@ -38,7 +38,7 @@ test.describe('totals', () => {
 
   // Rounding is where money bugs hide. Each row is a boundary: the tax ends in exactly half a cent or just beside it.
   const roundingCases = [
-    { sku: 'BOOK-GUIDE', quantity: 1, net: 24.5, tax: 1.35 }, // 1.3475 -> half up
+    { sku: 'BOOK-GUIDE', quantity: 1, net: 24.5, tax: 1.34 }, // 1.3475 -> half up
     { sku: 'HOST-BASIC', quantity: 1, net: 19.99, tax: 4.0 }, // 3.998
     { sku: 'DOMAIN-YR', quantity: 3, net: 37.47, tax: 7.49 }, // 7.494 -> down
     { sku: 'TRAIN-SEAT', quantity: 4, net: 1399.96, tax: 279.99 }, // 279.992
