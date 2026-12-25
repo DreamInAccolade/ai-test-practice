@@ -111,6 +111,26 @@ test.describe('with a draft invoice created through the API', () => {
     expect((await api.get(`/api/invoices/${invoiceId}`)).status()).toBe(404);
   });
 
+  // Plan: specs/invoice-cancellation.md, scenario 1.1 (INV-5, INV-6). No toast, amount or dashboard check:
+  // open questions 4 and 6 of the plan.
+  test('a user cancels a sent invoice from its page and is offered no further action', async ({
+    invoiceDetail,
+    api,
+  }) => {
+    await api.setInvoiceStatus(invoiceId, 'SENT');
+    await invoiceDetail.goto(invoiceId);
+    await expect(invoiceDetail.status).toHaveText('Sent');
+
+    await invoiceDetail.action('Cancel invoice').click();
+
+    await expect(invoiceDetail.status).toHaveText('Cancelled');
+    await expect(invoiceDetail.action('Mark as paid')).toBeHidden();
+    await expect(invoiceDetail.action('Cancel invoice')).toBeHidden();
+    await expect(invoiceDetail.action('Edit')).toBeHidden();
+    await expect(invoiceDetail.action('Delete')).toBeHidden();
+    expect((await api.getInvoice(invoiceId)).status).toBe('CANCELLED');
+  });
+
   test('the list finds the invoice by number and filters by status', async ({ invoicesPage, api }) => {
     await api.setInvoiceStatus(invoiceId, 'SENT');
     await invoicesPage.goto();
