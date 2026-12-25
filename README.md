@@ -29,7 +29,7 @@ framework, and the Claude Code skills, subagents and hooks that turn it into an 
 ```bash
 npm ci
 npx playwright install            # browsers (add --with-deps on Linux)
-npm run app:up                    # builds and starts InvoiceLab, first run takes a few minutes
+npm run app:up                    # builds and starts InvoiceLab, the first run takes a few minutes
 npx playwright test               # the whole suite
 npx playwright show-report
 ```
