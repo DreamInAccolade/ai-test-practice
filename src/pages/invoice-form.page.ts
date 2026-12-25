@@ -38,6 +38,11 @@ export class InvoiceFormPage {
     };
   }
 
+  /** A product the user can choose on a line, found by its exact name. */
+  productOption(lineNumber: number, name: string): Locator {
+    return this.line(lineNumber).product.getByRole('option', { name, exact: true });
+  }
+
   async fillLine(number: number, product: string, quantity: number): Promise<void> {
     const line = this.line(number);
     await line.product.selectOption({ label: product });
