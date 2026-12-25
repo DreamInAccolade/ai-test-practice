@@ -8,6 +8,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import tools.jackson.core.JacksonException;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -55,7 +56,20 @@ public class ApiErrorHandler {
 
     @ExceptionHandler({HttpMessageNotReadableException.class, MethodArgumentTypeMismatchException.class})
     ProblemDetail badRequest(Exception e) {
+        String field = fieldOf(e);
+        if (field != null) return validation(Map.of(field, "Has the wrong type."));
         return problem(HttpStatus.BAD_REQUEST, "Bad request", "The request could not be read.");
+    }
+
+    /** The JSON field whose value could not be read (a text where a number is expected), or null. */
+    private static String fieldOf(Throwable e) {
+        for (Throwable t = e; t != null; t = t.getCause()) {
+            if (t instanceof JacksonException j && !j.getPath().isEmpty()) {
+                String name = j.getPath().get(j.getPath().size() - 1).getPropertyName();
+                if (name != null) return name;
+            }
+        }
+        return null;
     }
 
     private static ProblemDetail validation(Map<String, String> errors) {
