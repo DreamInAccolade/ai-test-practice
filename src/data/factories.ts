@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomInt, randomUUID } from 'node:crypto';
 
 /**
  * Test data factories. Every call gives valid data with a unique marker, so tests that run
@@ -49,6 +49,17 @@ export function buildProduct(overrides: Partial<ProductData> = {}): ProductData 
     active: true,
     ...overrides,
   };
+}
+
+const SKU_CHARACTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+
+/**
+ * Random capitals and digits of an exact length, to build SKUs at the PROD-1 length limits.
+ * A 3-character SKU has 46 656 values: collisions between parallel tests are possible but unlikely
+ * after the data reset of each run.
+ */
+export function skuCharacters(length: number): string {
+  return Array.from({ length }, () => SKU_CHARACTERS[randomInt(SKU_CHARACTERS.length)]).join('');
 }
 
 export type InvoiceLineData = {
